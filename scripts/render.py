@@ -26,38 +26,54 @@ def mid(s):
  if not m:raise ValueError('Unknown pitch '+s)
  return 12*(int(m[3])+1)+'C D EF G A B'.index(m[1])+{'':0,'#':1,'b':-1}[m[2]]
 def load_score(path):
- global score,beats,rows,per,count,allnotes,measures,sec
+ global score,beats,rows,per,count,allnotes,measures,sec,order,groups,phrased
  score=json.loads(path.read_text(encoding='utf-8-sig'))
  beats=Fraction(4*score['meter'][0],score['meter'][1])
  per=score.get('per_row',8);count=len(score['bars'])
  rows=math.ceil(count/per)
  sec=60/(args.bpm or score['bpm'])
- measures={};allnotes=[]
+ measures={};allnotes=[];groups={}
+ order=list(range(1,count+1))
+ if 'repeat' in score:
+  a,b=score['repeat']
+  if not 1<=a<=b<=count:raise ValueError('Invalid repeat')
+  order[b:b]=order[a-1:b]
  for m,hands in enumerate(score['bars'],1):
-  assert len(hands)==2
+  if len(hands)!=2:raise ValueError('Expected two staves')
   measures[m]=[]
   for h,s in enumerate(hands):
    start=0
    for j,t in enumerate(s.split()):
     fields=t.split('/')
-    p=fields[0]
-    dur=fields[1] if p!='R' else '1'
-    val=beats if p=='R' else Fraction(4,int(dur.strip('.')))*(Fraction(3,2) if dur.endswith('.') else 1)
-    f=fields[2] if len(fields)>2 else ''
-    if f:assert len(f)==1 and f in '12345'
-    e=dict(m=m,h=h,id=f'n{m}h{h}i{j}',p=p,fg=f,mid=mid(p) if p not in ['r','R'] else None,d=dur,q=float(start),dur=float(val),at=float((m-1)*beats+start))
-    measures[m].append(e);start+=val
-    if e['mid'] is not None:allnotes.append(e)
+    pitches=fields[0].split('+')
+    dur=fields[1] if fields[0]!='R' else '1'
+    val=beats if fields[0]=='R' else Fraction(4,int(dur.strip('.')))*(Fraction(3,2) if dur.endswith('.') else 1)
+    fingers=fields[2].split('+') if len(fields)>2 else ['']*len(pitches)
+    group=groups[m,h,j]=[]
+    for k,(p,f) in enumerate(zip(pitches,fingers,strict=True)):
+     if f and f not in list('12345'):raise ValueError(t)
+     ident=f'n{m}h{h}i{j}'+(f'c{k}' if len(pitches)>1 else '')
+     e=dict(m=m,h=h,id=ident,p=p,fg=f,mid=mid(p) if p not in ['r','R'] else None,d=dur,q=float(start),dur=float(val),j=j)
+     group.append(e);measures[m].append(e)
+     if e['mid'] is not None:allnotes.append(e)
+    start+=val
    if start!=beats:raise ValueError(f'Measure {m}, hand {h}: {start} != {beats}')
+ phrased=set()
+ for h,a,j,b,k in score.get('phrases',[]):
+  if (a,h,j) not in groups or (b,h,k) not in groups:raise ValueError((h,a,j,b,k))
+  phrased.update(t for t in groups if t[1]==h and (a,j)<=(t[0],t[2])<(b,k))
  for e in allnotes:
-  m,h=e['m'],e['h']
-  lead=h==max((a,b) for a,b in score.get('melody',[[1,0]]) if a<=m)[1]
+  m,h,j=e['m'],e['h'],e['j']
+  lead=max((a,b) for a,b in score.get('melody',[[1,0]]) if a<=m)[1] in (h,2)
   e['lead']=lead
   dur=e['dur']*sec
-  off=dur-min(.036,.055*dur) if lead else dur*(.81 if e['dur']<=1 else .94)
-  if any(x['h']==h and x['mid']==e['mid'] and abs(x['at']-(e['at']+e['dur']))<.0001 for x in measures[m]+measures.get(m+1,[])):off=dur-min(.12,.17*dur)
-  if any(a==m and b==h and e['id']==f'n{m}h{h}i{j}' for a,b,j,k in score.get('slurs',[])):off=dur+.012
-  e['off']=e['at']+off/sec
+  off=dur-min(.036,.055*dur) if lead or e['dur']>1 else dur*.81
+  if (m,h,j) in phrased or h in score.get('legato',[]):off=dur-.007
+  if any([m,h,j]==sl[:3] for sl in score.get('slurs',[])):off=dur+.012
+  next_notes=groups.get((m,h,j+1),groups.get((m+1,h,0),[]))
+  if any(x['mid']==e['mid'] for x in next_notes):off=dur-min(.12,.17*dur)
+  if [m,h,j] in score.get('detached',[]):off=dur*.57
+  e['off']=e['q']+off/sec
 @functools.lru_cache(None)
 def sample(p):
  bank={60:'C4',63:'Ds4',66:'Fs4',69:'A4',72:'C5',75:'Ds5',78:'Fs5'}
@@ -70,11 +86,11 @@ def sample(p):
  x=sosfilt(butter(2,9000,fs=SR,output='sos'),x,axis=0)
  return (x*.072/np.sqrt((x[:13000]**2).mean())).astype('f')
 def make_audio():
- length=float(count*beats)*sec+.73
+ length=float(len(order)*beats)*sec+.73
  y=np.zeros((round(length*SR),2),'f')
- for e in allnotes:
-  i=round(e['at']*sec*SR)
-  length=(e['off']-e['at'])*sec
+ for bar,e in ((i,e) for i,m in enumerate(order) for e in measures[m] if e['mid'] is not None):
+  i=round((bar*float(beats)+e['q'])*sec*SR)
+  length=(e['off']-e['q'])*sec
   v=(1 if e['lead'] else .535)*(.9 if e['q'] else 1.015)
   v*=score.get('dynamics',{}).get(str(e['m']),1)
   x=sample(e['mid'])[:min(len(y)-i,round((length+.51)*SR))].copy()
@@ -93,28 +109,44 @@ def xmlrow(start,end):
   s+=f'<staffDef n="{j}" lines="5" clef.shape="{c}" clef.line="{2 if c=="G" else 4}"/>'
  s+='</staffGrp></scoreDef><section>'
  for m in range(start,end+1):
-  boundary='end' if m==count else 'dbl' if m in score.get('breaks',[]) else 'single'
-  s+=f'<measure n="{m}" xml:id="m{m}" right="{boundary}">'
+  a,b=score.get('repeat',[0,0])
+  if m>1 and (m-1)%per==0:s+='<sb/>'
+  boundary='rptend' if m==b else 'end' if m==count else 'dbl' if m in score.get('breaks',[]) else 'single'
+  left=' left="rptstart"' if m==a and a>1 else ''
+  s+=f'<measure n="{m}" xml:id="m{m}" right="{boundary}"{left}>'
   for h in range(2):
    s+=f'<staff n="{h+1}"><layer n="1">'
-   for e in measures[m]:
-    if e['h']!=h:continue
-    p=e['p']; d=e['d']
-    attr=f' xml:id="{e["id"]}" dur="{d.strip(".")}"'+(' dots="1"' if '.' in d else '')
-    if p=='R':s+='<mRest/>'
-    elif p=='r':s+='<rest'+attr+'/>'
-    else:
-     if len(p)==3:attr+=' accid="'+('s' if p[1]=='#' else 'f')+'"'
-     s+=f'<note pname="{p[0].lower()}" oct="{p[-1]}"'+attr+'/>'
+   for j in range(len(score['bars'][m-1][h].split())):
+    notes=groups[m,h,j]
+    p=notes[0]['p'];d=notes[0]['d']
+    attr=f' dur="{d.strip(".")}"'+(' dots="1"' if '.' in d else '')
+    if [m,h,j] in score.get('detached',[]):attr+=' artic="stacc"'
+    if p=='R':s+='<mRest/>';continue
+    if p=='r':s+='<rest'+attr+'/>';continue
+    if len(notes)>1:s+='<chord'+attr+'>';attr=''
+    for e in notes:
+     p=e['p']
+     acc=(' accid="'+('s' if p[1]=='#' else 'f')+'"') if len(p)==3 else ''
+     s+=f'<note xml:id="{e["id"]}" pname="{p[0].lower()}" oct="{p[-1]}"{attr}{acc}/>'
+    if len(notes)>1:s+='</chord>'
    s+='</layer></staff>'
   for bar,hand,j,k in score.get('slurs',[]):
    if m==bar:s+=f'<slur startid="#n{m}h{hand}i{j}" endid="#n{m}h{hand}i{k}" staff="{hand+1}"/>'
+  for h,a,j,b,k in score.get('phrases',[]):
+   if m!=a:continue
+   startid=groups[a,h,j][0]['id'];endid=groups[b,h,k][0]['id']
+   direction='below' if h else 'above'
+   s+=f'<slur startid="#{startid}" endid="#{endid}" staff="{h+1}" curvedir="{direction}"/>'
   s+='</measure>'
  return s+'</section></score></mdiv></body></music></mei>'
 @functools.lru_cache(None)
 def font(size,weight):
  names={'num':'arialbd.ttf','cn':'msyh.ttc','bold':'msyhbd.ttc','title':'STKAITI.TTF'}
- return ImageFont.truetype(str(Path(os.getenv('WINDIR','C:/Windows'))/'Fonts'/names[weight]),size)
+ folder=Path(os.getenv('WINDIR','C:/Windows'))/'Fonts'
+ for path in [folder/names[weight],os.getenv('PIANO_FONT'),folder/'msyh.ttc',folder/'simhei.ttf',
+              '/System/Library/Fonts/PingFang.ttc','/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']:
+  if path and Path(path).is_file():return ImageFont.truetype(str(path),size)
+ raise FileNotFoundError('Set PIANO_FONT to a Chinese .ttf or .ttc file')
 def text(d,x,y,s,sz,col=INK,key='cn',anchor='mm'):
  d.text((round(x),round(y)),str(s),fill=col,font=font(sz,key),anchor=anchor)
 def layout():
@@ -122,23 +154,40 @@ def layout():
  plots=[];edges={}
  tk=verovio.toolkit()
  tk.setOptions(dict(pageWidth=2400,pageHeight=1000,breaks='none',pageMarginLeft=0,pageMarginRight=0,pageMarginTop=0,pageMarginBottom=0,adjustPageHeight=True,spacingStaff=10,spacingLinear=.785,spacingNonLinear=.478,footer='none',header='none',font='Bravura',mnumInterval=0))
+ encoded='phrases' in score
+ if encoded:
+  tk.setOptions(dict(pageWidth=2750,pageHeight=5000,breaks='encoded',minLastJustification=0.0,spacingLinear=.51,spacingStaff=6,slurCurveFactor=.75))
+  if not tk.loadData(xmlrow(1,count)):raise ValueError('engraving error')
+  svg=tk.renderToSVG(1)
+  systems=ET.fromstring(svg).findall('.//*[@class="system"]')
+  if len(systems)!=rows:raise ValueError('Missing systems')
+  ET.register_namespace('', 'http://www.w3.org/2000/svg')
+  ET.register_namespace('xlink','http://www.w3.org/1999/xlink')
  for r in range(rows):
   first=r*per+1;last=min(count,first+per-1)
-  if not tk.loadData(xmlrow(first,last)):raise ValueError('engraving error')
-  svg=tk.renderToSVG(1)
-  tree=ET.fromstring(svg)
-  g=tree.find('.//*[@class="page-margin"]')
+  if encoded:
+   g=systems[r]
+   system=ET.tostring(g,encoding='unicode')
+  else:
+   if not tk.loadData(xmlrow(first,last)):raise ValueError('engraving error')
+   svg=tk.renderToSVG(1)
+   tree=ET.fromstring(svg)
+   g=tree.find('.//*[@class="page-margin"]')
+   system=svg[svg.index('<g class="page-margin"'):svg.rindex('</g>')+4]
   staves=g.findall('.//*[@class="staff"]')
   def xy(st,idx=0):
    return [int(z) for z in re.findall(r'-?\d+',list(st)[idx].attrib['d'])]
   left,top,_,_=xy(staves[0]);_,bot,right,_=xy(staves[-1],4)
-  sy=147/(bot-top)
+  span=110 if encoded else 147
+  y0=(ROW-span)//2
+  sy=span/(bot-top)
   width=1762 if last-first+1==per else min(1762,round(1762*(last-first+1.45)/per))
+  if encoded:width=1762
   sx=width/(right-left)
   # Map MEI staff geometry to a constant three-system canvas.
 
   xx=lambda x:round(90+(x-left)*sx)
-  yy=lambda y:round(49+(y-top)*sy)
+  yy=lambda y:round(y0+(y-top)*sy)
   ratio=sx/sy
   deco=[]
   for m in range(first,last+1):
@@ -151,21 +200,26 @@ def layout():
     obj=note.find('.//*[@class="notehead"]')[0]
     ax,ay=map(int,re.findall(r'-?\d+',obj.get('transform'))[:2])
     e['x']=xx(ax+106);e['y']=yy(ay)
-    if e['fg']:deco.append(e)
+    if e['fg'] and e is groups[m,e['h'],e['j']][0]:deco.append(e)
   # Use the Verovio system as vector artwork and supersample it.
   defs=re.search(r'<defs.*?</defs>',svg,re.S)[0]
-  system=svg[svg.index('<g class="page-margin"'):svg.rindex('</g>')+4]
-  system=re.sub(r'<g [^>]*class="mNum".*?</g>','',system,flags=re.S)
-  system=re.sub(r'<g [^>]*class="section placeholder[^"]*".*?</g>','',system,flags=re.S)
-  doc=f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3840" height="{ROW*2}" viewBox="0 0 1920 {ROW}" color="#192838">{defs}<g transform="translate(90,49) scale({sx},{sy}) translate({-left},{-top})" stroke="#192838" fill="#192838">{system}</g></svg>'
+  system=re.sub(r'<g [^>]*class="mNum[^"]*".*?</g>','',system,flags=re.S)
+  system=re.sub(r'<g [^>]*class="[^"]*placeholder[^"]*".*?</g>','',system,flags=re.S)
+  doc=f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3840" height="{ROW*2}" viewBox="0 0 1920 {ROW}" color="#192838">{defs}<g transform="translate(90,{y0}) scale({sx},{sy}) translate({-left},{-top})" stroke="#192838" fill="#192838">{system}</g></svg>'
   b=resvg_py.svg_to_bytes(svg_string=doc,skip_system_fonts=True)
   im=Image.new('RGB',(W*2,ROW*2),PAPER)
   ov=Image.open(io.BytesIO(b));im.paste(ov,(0,0),ov)
   im=im.resize((W,ROW),Image.Resampling.LANCZOS)
   d=ImageDraw.Draw(im)
-  for e in deco:text(d,e['x'],17 if not e['h'] else 228,e['fg'],22,COL[e['h']],'num')
+  for e in deco:
+   grp=groups[e['m'],e['h'],e['j']]
+   fg=' + '.join(n['fg'] for n in grp)
+   ypos=(14,233) if encoded else (17,228)
+   text(d,round(sum(n['x'] for n in grp)/len(grp)),ypos[e['h']],fg,21 if encoded else 22,COL[e['h']],'num')
   for m in range(first,last+1):
-   text(d,edges[m][0]+9,123,str(m),16,(103,115,122),'num','lm')
+   offset=20 if m==score.get('repeat',[0])[0] and m>1 else 6
+   if m==first:offset=-52
+   text(d,edges[m][0]+offset,123,str(m),15,(103,115,122),'num','lm')
   plots.append(np.asarray(im).copy())
   print(first,last,'scale',round(ratio,2),flush=True)
 
@@ -243,13 +297,18 @@ def header(tip):
 def render(t):
  qtime=t/sec+1e-8
  b=float(beats)
- m=min(count,int(qtime/b)+1)
- q=qtime-(m-1)*b
+ idx=min(len(order)-1,int(qtime/b))
+ m=order[idx];q=qtime-idx*b
  r=(m-1)//per
- live=[e for e in measures[m] if e['mid']!=None and e['at']-1e-6<=qtime<e['off']-1e-6]
+ live=[e for e in measures[m] if e['mid']!=None and e['q']-1e-6<=q<e['off']-1e-6]
  im=np.empty((H,W,3),np.uint8);im[:]=PAPER
  tips=score.get('tips',{}) if not args.clean else {}
  tip=max([(int(k),v) for k,v in tips.items() if int(k)<=m],default=(0,''))[1]
+ if 'repeat' in score and not args.clean:
+  lo,hi=score['repeat']
+  if lo<=m<=hi:
+   tip=('第二遍  ·  ' if idx>=hi else '第一遍  ·  ')+tip
+   if m==hi:tip=(f'下一小节回到第 {lo} 小节' if idx<hi else ('反复结束，接着往下弹' if hi<count else '第二遍结束，数满最后一拍'))
  im[:TOP]=header(tip)
  # Advance only after the next system has already been visible to the player.
  a=max(0,min(r,rows-VISIBLE))
@@ -271,7 +330,8 @@ def render(t):
    h=e['h'];ex=e['x'];ey=e['y']+y
    area=im[ey-7:ey+8,ex-9:ex+10]
    area[area[:,:,0]<126]=COL[h]
-   cv2.circle(im,(ex,ey),12,COL[h],2,cv2.LINE_AA)
+   if len(groups[m,h,e['j']])==1:cv2.circle(im,(ex,ey),12,COL[h],2,cv2.LINE_AA)
+   else:cv2.ellipse(im,(ex,ey),(11,7),0,0,360,COL[h],2,cv2.LINE_AA)
  im[KY:]=klavier(tuple((e['mid'],e['h'],e['fg']) for e in live))
  for z in score.get('prepare',[]):
   bar,hand,p,f,txt=z

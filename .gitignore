@@ -4,3 +4,6 @@ __pycache__/
 commit_msg.txt
 preview.png
 result.mp4
+review/
+videos/tmp*/
+repo-path.txt

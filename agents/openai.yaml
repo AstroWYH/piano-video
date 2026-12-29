@@ -1,4 +1,4 @@
 interface:
   display_name: "钢琴跟弹视频"
-  short_description: "从双手钢琴谱生成连续演奏视频，同步显示五线谱、指法和琴键"
-  default_prompt: "用 $piano-video 为这份钢琴谱制作同步显示双手指法的跟弹视频。"
+  short_description: "接续拜厄练习进度，制作三行五线谱、指法和琴键同步的跟弹视频"
+  default_prompt: "用 $piano-video 查看练习进度，按记录的谱面和指法继续制作钢琴跟弹视频。"
