@@ -12,10 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 # Printed bars, quarter notes per bar, repeated range (inclusive).
 FORM = {
     3: (10, 4, (1, 8)),
+    4: (8, 4, (1, 4)), 5: (8, 4, (1, 4)), 6: (12, 3, None),
+    7: (8, 4, None), 8: (16, 4, (9, 16)), 9: (32, 3, (17, 32)),
+    10: (16, 4, None),
     11: (24, 3, None), 12: (8, 4, None), 13: (8, 4, None),
     14: (8, 4, (1, 4)), 15: (16, 4, (9, 16)), 16: (16, 2, (9, 16)),
     17: (24, 4, None), 18: (16, 3, (9, 16)), 19: (16, 3, (9, 16)),
     20: (16, 4, (9, 16)),
+    21: (16, 4, (9, 16)), 22: (16, 4, (9, 16)), 23: (16, 4, (9, 16)),
+    24: (12, 4, None), 25: (16, 3, (9, 16)), 26: (16, 4, (9, 16)),
+    27: (16, 4, (9, 16)), 28: (16, 4, None), 29: (16, 4, (9, 16)),
+    30: (16, 4, (9, 16)),
 }
 VARIATIONS = {
     1: [(8, b, None) for b in (4,4,4,3,4,4,4,4,3,4,4,4,4)],
@@ -42,7 +49,23 @@ def check(n, folder):
             a, b = repeat
             order = order[:b] + list(range(a, b+1)) + order[b:]
         require(r.order == order and r.beats == beats, 'form or meter')
-        require(r.rows == {1:13, 2:18}.get(n,3), 'system count')
+        require(r.rows == {1:13, 2:18, 9:4}.get(n,3), 'system count')
+        if n == 29:
+            joined = [(e['m'], e['h']) for e in r.allnotes if e.get('continuation')]
+            require(joined == [(m, 1) if m%2==0 else (m, 0)
+                               for m in range(2,17) if m%2==0 or m%4==3], 'tie targets')
+            require(r.xmlrow(1,16).count('<tie ') == 12, 'tie engraving')
+            for m,h in joined:
+                attack, = r.groups[m-1,h,0]
+                require(attack['off']==4 and .9 < attack['held'] <= 1, 'five-beat hold')
+        if n == 30:
+            require(r.groups[4,1,0][0]['p']=='r' and r.groups[4,1,1][0]['q']==1, 'rest')
+        if 4 <= n <= 7:
+            require(all(r.score['bars'][i][0].split()[0][0] == r.score['bars'][i][1].split()[0][0]
+                        for i in range(4)), 'parallel opening')
+        if n == 10:
+            require([e['m'] for m in r.measures.values() for e in m if e['h']==1 and e['p']=='r']
+                    == [10,12], 'left-hand rests')
         if n == 3:
             line = 'CDEFGFEDC'
             for m in range(1,11):
@@ -54,6 +77,8 @@ def check(n, folder):
             if n == 2:
                 keys = ['G4','A4','B4'] + (['C5','D5'] if part>=6 else [])
                 require(e['h']==1 and int(e['fg'])==len(keys)-keys.index(e['p']), e)
+            elif n in (8,9,10) and e['h']==1:
+                require(e['p']=='G4' and e['fg']==('2' if n==8 else '3'), e)
             elif n != 11:
                 step = 'CDEFG'.index(e['p'][0])
                 require(e['p'][1] == str(5 - e['h']) and (n!=1 or e['h']==0), e)
@@ -139,7 +164,7 @@ def check(n, folder):
         data = sound[start:start+3000]
         amp = abs(np.fft.rfft(data * np.hanning(len(data)),12000))
         for e in r.measures[m]:
-            if e['mid'] is None or e['q']!=q:
+            if e['mid'] is None or e['q']!=q or e.get('continuation'):
                 continue
             hz = round(440 * 2**((e['mid']-69)/12))
             require(max(amp[hz-6:hz+7]) > max(amp)*.035,

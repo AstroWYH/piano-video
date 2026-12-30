@@ -59,7 +59,7 @@ async function main(){
     const music=(...flags)=>loadImage(cp.execFileSync(process.env.PIANO_PYTHON||'python',[path.join(__dirname,'incipit.py'),score,...flags],{maxBuffer:8*1024*1024}))
     const art=await music(),portrait=await music('--portrait')
     const title=data.cover_title || (n<=3?data.book:data.title)
-    if(!title||title.length<3||title.length>5)throw Error('Set cover_title for '+stem)
+    if(!title||title.length<2||title.length>5)throw Error('Set cover_title for '+stem)
     for(const [w,h,ratio,platforms] of [[1920,1080,'16x9',['bilibili']],[1440,1080,'4x3',['bilibili','douyin']],[1080,1440,'3x4',['douyin','xiaohongshu']]]){
       const jpg=layout(w<h?portrait:art,n,title,w,h)
       for(const platform of platforms){

@@ -1,6 +1,6 @@
 # 钢琴跟弹视频
 
-**[第 1–3、11–20 条目录与练习进度](PROGRESS.md)**　·　[第一条谱面](assets/beyer-001.json)　·　[布谷鸟谱面](assets/beyer-011.json)　·　[制作 Skill](SKILL.md)
+**[第 1–30 条目录与练习进度](PROGRESS.md)**　·　[第一条谱面](assets/beyer-001.json)　·　[布谷鸟谱面](assets/beyer-011.json)　·　[制作 Skill](SKILL.md)
 
 ![第 12 小节换手预备](videos/beyer-011.png)
 
@@ -29,13 +29,15 @@ git pull --ff-only
 
 打开 [B 站](covers/bilibili)、[抖音](covers/douyin)、[小红书](covers/xiaohongshu) 目录，按三位编号取图。小红书由作者手动发布。视频使用 1920 × 1080 横版作为第一帧，第二帧恢复跟弹，音频从零秒开始。4:3 图为 1440 × 1080，3:4 图为 1080 × 1440。
 
-已有封面可直接用于渲染。新曲或更改曲目、谱面后，先按下节安装 Python 依赖，再用 Node.js 和 npm 运行以下命令。示例只生成第 1–3 条，省略编号则重新生成全部。模板取自对应 JSON 的开头小节，可设置 cover_title 指定三至五字的副标题。默认使用华文宋体和微软雅黑。
+已有封面可直接用于渲染。新曲或更改曲目、谱面后，先按下节安装 Python 依赖，再用 Node.js 和 npm 运行以下命令。示例只生成第 1–3 条，省略编号则重新生成全部。模板取自对应 JSON 的开头小节，可设置 cover_title 指定二至五字的副标题。默认使用华文宋体和微软雅黑。
 
 ~~~powershell
 npm.cmd install --ignore-scripts --no-fund --no-audit
 $env:PIANO_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
 node scripts/covers.cjs 1 2 3
 ~~~
+
+备用合集封面采用第 11 条《布谷鸟》的开头谱例。运行 `node scripts/collection.cjs` 可重新生成 [16∶9](covers/bilibili/beyer-collection-16x9.jpg)、[4∶3](covers/bilibili/beyer-collection-4x3.jpg) 和 [方形](covers/bilibili/beyer-collection-1x1.jpg) 三种尺寸。
 
 ## 在 Windows 上重新生成
 
@@ -46,14 +48,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\render.py assets\beyer-011.json preview.png --frame 18.9
 .\.venv\Scripts\python.exe scripts\render.py assets\beyer-011.json result.mp4
-.\.venv\Scripts\python.exe scripts\batch.py 1 2 3 (11..20)
+.\.venv\Scripts\python.exe scripts\batch.py (1..30)
 .\.venv\Scripts\python.exe scripts\check.py
 ~~~
 
 最后一行检查 videos 中的全部成片。只检查指定曲目可在命令末尾加编号，如 1 2 3。批量重做时可先输出到单独目录，再检查结果。
 
 ~~~powershell
-.\.venv\Scripts\python.exe scripts\batch.py 1 2 3 (11..20) --out review
+.\.venv\Scripts\python.exe scripts\batch.py (1..30) --out review
 .\.venv\Scripts\python.exe scripts\check.py --videos review
 ~~~
 
@@ -63,6 +65,9 @@ python -m venv .venv
 
 ## 来源
 
+- 第 21–30 条采用同一彼得斯版第 26–29 页。第 24 条《小蜜蜂》每分钟 96 拍，第 25 条每分钟 100 拍，其余每分钟 88 拍。第 29 条的同音延音线跨小节保持。
+
+- 第 4–10 条采用彼得斯版第 19、21、23 页学生声部，练习速度依次为每分钟 88、88、90、88、88、100、96 拍。
 - 第 1–3 条采用同一[彼得斯版](https://el-atril.com/partituras/Beyer/Op101%20Vorschule_im_Klavierspiel.pdf#page=11)第 11、13、15、17、19 页，仅演奏学生声部。每分钟 88 拍是视频练习速度。
 
 - 乐谱依据 [彼得斯版第 23–26 页](https://el-atril.com/partituras/Beyer/Op101%20Vorschule_im_Klavierspiel.pdf#page=23)。Ferdinand Beyer，Op. 101，Adolf Ruthardt 校订，Peters 8033，1895 年。第 11 条取学生声部，第 12–20 条为双手练习。依据书中手位补充指法。

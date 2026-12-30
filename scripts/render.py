@@ -74,6 +74,18 @@ def load_score(path):
   if any(x['mid']==e['mid'] for x in next_notes):off=dur-min(.12,.17*dur)
   if [m,h,j] in score.get('detached',[]):off=dur*.57
   e['off']=e['q']+off/sec
+ # One attack for each tied pair. Keep both noteheads in the visual timeline.
+ for h,m in score.get('ties',[]):
+  j=len(score['bars'][m-1][h].split())-1
+  src,=groups[m,h,j]
+  dst,=groups[m+1,h,0]
+  if (src['mid'] is None or src['mid']!=dst['mid'] or src['fg']!=dst['fg']
+      or src.get('held') or src.get('continuation') or dst.get('held')
+      or any((a==m)!=(b==m+1) for a,b in zip(order,order[1:]))):
+   raise ValueError(f'Invalid single tie: hand {h}, bar {m}')
+  src['off']=float(beats)
+  src['held']=dst['off']
+  dst['continuation']=True
 @functools.lru_cache(None)
 def sample(p):
  bank={60:'C4',63:'Ds4',66:'Fs4',69:'A4',72:'C5',75:'Ds5',78:'Fs5'}
@@ -89,8 +101,9 @@ def make_audio():
  length=float(len(order)*beats)*sec+.73
  y=np.zeros((round(length*SR),2),'f')
  for bar,e in ((i,e) for i,m in enumerate(order) for e in measures[m] if e['mid'] is not None):
+  if e.get('continuation'):continue
   i=round((bar*float(beats)+e['q'])*sec*SR)
-  length=(e['off']-e['q'])*sec
+  length=(e['off']-e['q']+e.get('held',0))*sec
   v=(1 if e['lead'] else .535)*(.9 if e['q'] else 1.015)
   v*=score.get('dynamics',{}).get(str(e['m']),1)
   x=sample(e['mid'])[:min(len(y)-i,round((length+.51)*SR))].copy()
@@ -133,10 +146,15 @@ def xmlrow(start,end):
      s+=f'<note xml:id="{e["id"]}" pname="{p[0].lower()}" oct="{p[-1]}"{attr}{acc}/>'
     if len(notes)>1:s+='</chord>'
    s+='</layer></staff>'
+  for h,bar in score.get('ties',[]):
+   if m!=bar or m>=end:continue
+   j=len(score['bars'][m-1][h].split())-1
+   direction='below' if h else 'above'
+   s+=f'<tie startid="#n{m}h{h}i{j}" endid="#n{m+1}h{h}i0" staff="{h+1}" curvedir="{direction}"/>'
   for bar,hand,j,k in score.get('slurs',[]):
    if m==bar:s+=f'<slur startid="#n{m}h{hand}i{j}" endid="#n{m}h{hand}i{k}" staff="{hand+1}"/>'
   for h,a,j,b,k in score.get('phrases',[]):
-   if m!=a:continue
+   if m!=a or b>end:continue
    startid=groups[a,h,j][0]['id'];endid=groups[b,h,k][0]['id']
    direction=score.get('curve','below' if h else 'above')
    s+=f'<slur startid="#{startid}" endid="#{endid}" staff="{h+1}" curvedir="{direction}"/>'
@@ -212,7 +230,7 @@ def layout():
     obj=note.find('.//*[@class="notehead"]')[0]
     ax,ay=map(int,re.findall(r'-?\d+',obj.get('transform'))[:2])
     e['x']=xx(ax+(156 if e['d']=='1' else 106));e['y']=yy(ay)
-    if e['fg'] and e is groups[m,e['h'],e['j']][0]:deco.append(e)
+    if e['fg'] and not e.get('continuation') and e is groups[m,e['h'],e['j']][0]:deco.append(e)
   # Use the Verovio system as vector artwork and supersample it.
   defs=re.search(r'<defs.*?</defs>',svg,re.S)[0]
   system=re.sub(r'<g [^>]*class="mNum[^"]*".*?</g>','',system,flags=re.S)
