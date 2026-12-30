@@ -11,10 +11,16 @@ import render as r
 ROOT = Path(__file__).resolve().parents[1]
 # Printed bars, quarter notes per bar, repeated range (inclusive).
 FORM = {
+    3: (10, 4, (1, 8)),
     11: (24, 3, None), 12: (8, 4, None), 13: (8, 4, None),
     14: (8, 4, (1, 4)), 15: (16, 4, (9, 16)), 16: (16, 2, (9, 16)),
     17: (24, 4, None), 18: (16, 3, (9, 16)), 19: (16, 3, (9, 16)),
     20: (16, 4, (9, 16)),
+}
+VARIATIONS = {
+    1: [(8, b, None) for b in (4,4,4,3,4,4,4,4,3,4,4,4,4)],
+    2: [(16, b, (9,16) if i in (5,8) else None)
+        for i,b in enumerate((4,4,4,3,2,3,4,4,3))],
 }
 
 
@@ -26,24 +32,34 @@ def check(n, folder):
             raise ValueError(f'{stem}: {message}')
 
     r.args = argparse.Namespace(bpm=None, clean=False)
-    r.load_score(ROOT / 'assets' / (stem + '.json'))
-    r.klavier.cache_clear()
-    r.header.cache_clear()
-    r.layout()
-    r.keylayout()
-    bars, beats, repeat = FORM[n]
-    order = list(range(1, bars + 1))
-    if repeat:
-        a, b = repeat
-        order = order[:b] + list(range(a, b+1)) + order[b:]
-    require(r.order == order and r.beats == beats and r.rows == 3, 'form or meter')
-    for e in r.allnotes:
-        require(e['mid'] in r.whites and e['fg'] in list('12345'), e)
-        require(0 <= e['y'] < r.ROW and r.edges[e['m']][0] <= e['x'] <= r.edges[e['m']][1], e)
-        if n != 11:
-            step = 'CDEFG'.index(e['p'][0])
-            require(e['p'][1] == str(5 - e['h']), e)
-            require(int(e['fg']) == (5-step if e['h'] else 1+step), e)
+    states = r.prepare(ROOT / 'assets' / (stem + '.json'))
+    forms = VARIATIONS[n] if n in VARIATIONS else [FORM[n]]
+    timeline = []
+    for part, ((start, end, state), (bars, beats, repeat)) in enumerate(zip(states, forms, strict=True)):
+        r.activate(state)
+        order = list(range(1, bars + 1))
+        if repeat:
+            a, b = repeat
+            order = order[:b] + list(range(a, b+1)) + order[b:]
+        require(r.order == order and r.beats == beats, 'form or meter')
+        require(r.rows == {1:13, 2:18}.get(n,3), 'system count')
+        if n == 3:
+            line = 'CDEFGFEDC'
+            for m in range(1,11):
+                require([e['p'] for e in r.measures[m]] ==
+                        ([line[m-1]+octave for octave in '54'] if m<10 else ['R','R']), m)
+        for e in r.allnotes:
+            require(e['mid'] in r.whites and e['fg'] in list('12345'), e)
+            require(0 <= e['y'] < r.ROW and r.edges[e['m']][0] <= e['x'] <= r.edges[e['m']][1], e)
+            if n == 2:
+                keys = ['G4','A4','B4'] + (['C5','D5'] if part>=6 else [])
+                require(e['h']==1 and int(e['fg'])==len(keys)-keys.index(e['p']), e)
+            elif n != 11:
+                step = 'CDEFG'.index(e['p'][0])
+                require(e['p'][1] == str(5 - e['h']) and (n!=1 or e['h']==0), e)
+                require(int(e['fg']) == (5-step if e['h'] else 1+step), e)
+        for i in range(len(order)*beats):
+            timeline.append((start/r.SR+i*r.sec, part, order[i//beats], i%beats))
 
     info = json.loads(subprocess.check_output([
         'ffprobe', '-v', 'error', '-show_streams', '-of', 'json', video]))
@@ -52,7 +68,7 @@ def check(n, folder):
     require((v['codec_name'], v['width'], v['height'], a['codec_name'], a['channels'])
             == ('h264', 1920, 1080, 'aac', 2), 'format')
     fps = float(Fraction(v['avg_frame_rate']))
-    length = len(order)*beats*r.sec + .73
+    length = states[-1][1]/r.SR
     require(fps == 30 and abs(float(v['duration']) - length) < 1/fps, 'video duration')
     require(abs(float(a['duration']) - float(v['duration'])) < 1/fps, 'audio duration')
     sound = np.frombuffer(subprocess.check_output([
@@ -60,17 +76,40 @@ def check(n, folder):
         '-f','f32le','-']),dtype='<f4')
     require(.05 < np.max(np.abs(sound)) < 1 and np.max(np.abs(sound[:600])) > .01, 'audio level')
     cap = cv2.VideoCapture(str(video))
+    card = None
+    for platform,ratio,width,height in [
+        ('bilibili','16x9',1920,1080), ('bilibili','4x3',1440,1080),
+        ('douyin','3x4',1080,1440), ('douyin','4x3',1440,1080),
+        ('xiaohongshu','3x4',1080,1440)]:
+        path = ROOT/'covers'/platform/f'{stem}-{ratio}.jpg'
+        jpg = cv2.imdecode(np.frombuffer(path.read_bytes(),dtype=np.uint8),cv2.IMREAD_COLOR)
+        require(jpg is not None and jpg.shape == (height,width,3), str(path))
+        if ratio=='16x9':
+            card = jpg
     # Sample shortly after every beat, including both passes of repeats.
-    checks = {round((i*r.sec+.08)*fps): (order[i//beats], i%beats, i)
-              for i in range(len(order)*beats)}
+    checks = {round((time+.08)*fps): (time, part, m, q, i)
+              for i,(time,part,m,q) in enumerate(timeline)}
+    current = None
     hits = 0
     frames = 0
     while cap.grab():
         frame = frames
         frames += 1
+        if frame in (0,1):
+            ok, decoded = cap.retrieve()
+            require(ok, 'opening frame')
+            if frame==0:
+                require(cv2.PSNR(decoded,card)>30, 'cover mismatch')
+            else:
+                r.activate(states[0][2])
+                target = cv2.cvtColor(r.render(1/fps),cv2.COLOR_RGB2BGR)
+                require(cv2.absdiff(decoded,target).mean()<6, 'score missing on frame 1')
         if frame not in checks:
             continue
-        m, q, i = checks[frame]
+        time, part, m, q, i = checks[frame]
+        if part != current:
+            r.activate(states[part][2])
+            current = part
         ok, im = cap.retrieve()
         require(ok, f'decode frame {frame}')
         expected = {(e['mid'],e['h']) for e in r.measures[m]
@@ -83,7 +122,8 @@ def check(n, folder):
                 actual.add((p, int(b>red)))
         require(actual == expected, f'beat {i+1} keys {actual}, expected {expected}')
         x1,x2 = r.edges[m]
-        y = r.TOP + (m-1)//r.per*r.ROW
+        row = (m-1)//r.per + r.score.get('row_offset',0)
+        y = r.TOP + max(0,row-(r.rows-r.VISIBLE))*r.ROW
         strip = im[y+5:y+9,x1+4:x2-4].astype(float)
         require(np.median(strip[:,:,2]-strip[:,:,0]) > 13, f'bar {m} highlight')
         for note in r.measures[m]:
@@ -95,7 +135,7 @@ def check(n, folder):
             require(np.count_nonzero(color * (1 if note['h']==0 else -1) > 65) > 20,
                     f'bar {m} beat {q+1} note highlight {note["p"]}')
         # Test the fundamental of each struck note in the decoded audio.
-        start = round(i*r.sec*12000)
+        start = round(time*12000)
         data = sound[start:start+3000]
         amp = abs(np.fft.rfft(data * np.hanning(len(data)),12000))
         for e in r.measures[m]:
@@ -115,5 +155,5 @@ if __name__ == '__main__':
     parser.add_argument('numbers', type=int, nargs='*')
     parser.add_argument('--videos', type=Path, default=ROOT/'videos')
     opts = parser.parse_args()
-    for number in opts.numbers or FORM:
+    for number in opts.numbers or [*VARIATIONS, *FORM]:
         check(number, opts.videos)

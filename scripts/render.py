@@ -27,7 +27,7 @@ def mid(s):
  return 12*(int(m[3])+1)+'C D EF G A B'.index(m[1])+{'':0,'#':1,'b':-1}[m[2]]
 def load_score(path):
  global score,beats,rows,per,count,allnotes,measures,sec,order,groups,phrased
- score=json.loads(path.read_text(encoding='utf-8-sig'))
+ score=path if isinstance(path,dict) else json.loads(path.read_text(encoding='utf-8-sig'))
  beats=Fraction(4*score['meter'][0],score['meter'][1])
  per=score.get('per_row',8);count=len(score['bars'])
  rows=math.ceil(count/per)
@@ -105,7 +105,9 @@ def xmlrow(start,end):
  a,b=score['meter']
  s='<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><meiHead><fileDesc><titleStmt><title>Exercise</title></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score>'
  s+=f'<scoreDef meter.count="{a}" meter.unit="{b}"'+(' meter.visible="false"' if start>1 else '')+'><staffGrp symbol="brace" bar.thru="true">'
+ if 'solo' in score:s=s.replace(' symbol="brace"','')
  for j,c in enumerate(score['clefs'],1):
+  if score.get('solo',j-1)!=j-1:continue
   s+=f'<staffDef n="{j}" lines="5" clef.shape="{c}" clef.line="{2 if c=="G" else 4}"/>'
  s+='</staffGrp></scoreDef><section>'
  for m in range(start,end+1):
@@ -115,14 +117,15 @@ def xmlrow(start,end):
   left=' left="rptstart"' if m==a and a>1 else ''
   s+=f'<measure n="{m}" xml:id="m{m}" right="{boundary}"{left}>'
   for h in range(2):
+   if score.get('solo',h)!=h:continue
    s+=f'<staff n="{h+1}"><layer n="1">'
    for j in range(len(score['bars'][m-1][h].split())):
     notes=groups[m,h,j]
     p=notes[0]['p'];d=notes[0]['d']
     attr=f' dur="{d.strip(".")}"'+(' dots="1"' if '.' in d else '')
     if [m,h,j] in score.get('detached',[]):attr+=' artic="stacc"'
-    if p=='R':s+='<mRest/>';continue
-    if p=='r':s+='<rest'+attr+'/>';continue
+    if p=='R':s+=f'<mRest xml:id="{notes[0]["id"]}"/>';continue
+    if p=='r':s+=f'<rest xml:id="{notes[0]["id"]}"'+attr+'/>';continue
     if len(notes)>1:s+='<chord'+attr+'>';attr=''
     for e in notes:
      p=e['p']
@@ -135,7 +138,7 @@ def xmlrow(start,end):
   for h,a,j,b,k in score.get('phrases',[]):
    if m!=a:continue
    startid=groups[a,h,j][0]['id'];endid=groups[b,h,k][0]['id']
-   direction='below' if h else 'above'
+   direction=score.get('curve','below' if h else 'above')
    s+=f'<slur startid="#{startid}" endid="#{endid}" staff="{h+1}" curvedir="{direction}"/>'
   s+='</measure>'
  return s+'</section></score></mdiv></body></music></mei>'
@@ -156,7 +159,8 @@ def layout():
  tk.setOptions(dict(pageWidth=2400,pageHeight=1000,breaks='none',pageMarginLeft=0,pageMarginRight=0,pageMarginTop=0,pageMarginBottom=0,adjustPageHeight=True,spacingStaff=10,spacingLinear=.785,spacingNonLinear=.478,footer='none',header='none',font='Bravura',mnumInterval=0))
  encoded='phrases' in score
  if encoded:
-  tk.setOptions(dict(pageWidth=2750,pageHeight=5000,breaks='encoded',minLastJustification=0.0,spacingLinear=.51,spacingStaff=6,slurCurveFactor=.75))
+  tk.setOptions(dict(pageWidth=score.get('page_width',2750),pageHeight=5000,breaks='encoded',minLastJustification=0.0,spacingLinear=.51,spacingStaff=6,slurCurveFactor=.75))
+  if rows==1:tk.setOptions(dict(breaks='none'))
   if not tk.loadData(xmlrow(1,count)):raise ValueError('engraving error')
   svg=tk.renderToSVG(1)
   systems=ET.fromstring(svg).findall('.//*[@class="system"]')
@@ -178,12 +182,16 @@ def layout():
   def xy(st,idx=0):
    return [int(z) for z in re.findall(r'-?\d+',list(st)[idx].attrib['d'])]
   left,top,_,_=xy(staves[0]);_,bot,right,_=xy(staves[-1],4)
-  span=110 if encoded else 147
+  span=64 if 'solo' in score else (110 if encoded else 147)
   y0=(ROW-span)//2
   sy=span/(bot-top)
   width=1762 if last-first+1==per else min(1762,round(1762*(last-first+1.45)/per))
   if encoded:width=1762
   sx=width/(right-left)
+  if 'solo' in score:
+   span=max(54,min(70,round(sx*(bot-top))))
+   y0=(ROW-span)//2
+   sy=span/(bot-top)
   # Map MEI staff geometry to a constant three-system canvas.
 
   xx=lambda x:round(90+(x-left)*sx)
@@ -195,11 +203,15 @@ def layout():
    x,_,X,_=xy(st.find('.//*[@class="staff"]'))
    edges[m]=(xx(x),xx(X))
    for e in measures[m]:
-    if e['mid'] is None:continue
+    if e['mid'] is None:
+     if score.get('solo',e['h'])==e['h']:
+      rest=g.find('.//*[@id="'+e['id']+'"]//{*}use')
+      if rest is not None:e['x']=xx(int(re.findall(r'-?\d+',rest.get('transform'))[0])+90)
+     continue
     note=g.find('.//*[@id="'+e['id']+'"]')
     obj=note.find('.//*[@class="notehead"]')[0]
     ax,ay=map(int,re.findall(r'-?\d+',obj.get('transform'))[:2])
-    e['x']=xx(ax+106);e['y']=yy(ay)
+    e['x']=xx(ax+(156 if e['d']=='1' else 106));e['y']=yy(ay)
     if e['fg'] and e is groups[m,e['h'],e['j']][0]:deco.append(e)
   # Use the Verovio system as vector artwork and supersample it.
   defs=re.search(r'<defs.*?</defs>',svg,re.S)[0]
@@ -215,11 +227,17 @@ def layout():
    grp=groups[e['m'],e['h'],e['j']]
    fg=' + '.join(n['fg'] for n in grp)
    ypos=(14,233) if encoded else (17,228)
-   text(d,round(sum(n['x'] for n in grp)/len(grp)),ypos[e['h']],fg,21 if encoded else 22,COL[e['h']],'num')
+   if 'solo' in score:ypos=(22,220)
+   text(d,round(sum(n['x'] for n in grp)/len(grp)),ypos[e['h']],fg,24 if 'solo' in score else (21 if encoded else 22),COL[e['h']],'num')
   for m in range(first,last+1):
    offset=20 if m==score.get('repeat',[0])[0] and m>1 else 6
    if m==first:offset=-52
-   text(d,edges[m][0]+offset,123,str(m),15,(103,115,122),'num','lm')
+   number_y=123
+   if 'solo' in score and m!=first:number_y=30 if score['solo'] else 211
+   text(d,edges[m][0]+offset,number_y,str(m),15,(103,115,122),'num','lm')
+  if 'solo' in score:
+   text(d,46,22,score['label'],21,INK,'bold','lm')
+   d.line((46,ROW-1,W-46,ROW-1),fill=(230,230,225),width=1)
   plots.append(np.asarray(im).copy())
   print(first,last,'scale',round(ratio,2),flush=True)
 
@@ -289,7 +307,7 @@ def header(tip):
  text(d,60,34,score['title'],43,INK,'title','lm')
  text(d,64+len(score['title'])*45,35,score.get('book',''),22,(87,99,106),'bold','lm')
  if tip:text(d,W/2,34,tip,27,(56,76,87),'bold')
- for x,h,txt in [(1420,1,'左手'),(1534,0,'右手')]:
+ for x,h,txt in [(1370,1,'左手指法'),(1520,0,'右手指法')]:
   d.ellipse((x-8,26,x+8,42),fill=COL[h]);text(d,x+20,35,txt,22,COL[h],'bold','lm')
  text(d,1850,35,'每分钟 '+str(round(60/sec))+' 拍',22,INK,'bold','rm')
  d.line((58,67,W-58,67),fill=(222,221,216),width=2)
@@ -299,9 +317,10 @@ def render(t):
  b=float(beats)
  idx=min(len(order)-1,int(qtime/b))
  m=order[idx];q=qtime-idx*b
- r=(m-1)//per
+ r=(m-1)//per+score.get('row_offset',0)
  live=[e for e in measures[m] if e['mid']!=None and e['q']-1e-6<=q<e['off']-1e-6]
- im=np.empty((H,W,3),np.uint8);im[:]=PAPER
+ im=np.empty((H,W,3),np.uint8)
+ if rows<VISIBLE:im[TOP+rows*ROW:KY]=PAPER
  tips=score.get('tips',{}) if not args.clean else {}
  tip=max([(int(k),v) for k,v in tips.items() if int(k)<=m],default=(0,''))[1]
  if 'repeat' in score and not args.clean:
@@ -309,6 +328,7 @@ def render(t):
   if lo<=m<=hi:
    tip=('第二遍  ·  ' if idx>=hi else '第一遍  ·  ')+tip
    if m==hi:tip=(f'下一小节回到第 {lo} 小节' if idx<hi else ('反复结束，接着往下弹' if hi<count else '第二遍结束，数满最后一拍'))
+   if m==hi and idx>=hi and tips.get(str(hi)):tip=tips[str(hi)]
  im[:TOP]=header(tip)
  # Advance only after the next system has already been visible to the player.
  a=max(0,min(r,rows-VISIBLE))
@@ -319,7 +339,8 @@ def render(t):
   x,X=edges[m]
   sl=im[y+3:y+ROW-4,x+2:X-1]
   sl[:]=cv2.addWeighted(sl,.81,np.full_like(sl,(249,215,139)),.19,0)
-  positions={e['q']:e['x'] for e in measures[m] if e['mid']!=None}
+  positions={e['q']:e['x'] for e in measures[m] if 'x' in e and e['mid'] is None}
+  positions.update({e['q']:e['x'] for e in measures[m] if e['mid']!=None})
   if 0 not in positions:positions[0]=x+20
   positions[b]=X-5
   points=sorted(positions)
@@ -343,6 +364,33 @@ def render(t):
    text(ImageDraw.Draw(label),44,17,txt,17,COL[hand],'bold')
    im[y+27:y+65,x-44:x+45]=np.asarray(label)
  return im
+def prepare(path):
+ """Engrave each variation at its own meter, then share a fixed keyboard and rolling score."""
+ global allnotes
+ base=json.loads(path.read_text(encoding='utf-8-sig'))
+ sections=base.pop('sections',[{}])
+ states=[];systems=[];cursor=0
+ for part in sections:
+  load_score({**base,**part})
+  if 'label' in score:score['book']+='  ·  '+score['label']
+  layout()
+  score['row_offset']=len(systems)
+  systems.extend(plots)
+  state={key:globals()[key] for key in
+         ('score','beats','per','count','measures','sec','order','groups','edges','phrased','allnotes')}
+  length=round((float(len(order)*beats)*sec+.73)*SR)
+  states.append((cursor,cursor+length,state))
+  cursor+=length
+ allnotes=[e for _,_,part in states for e in part['allnotes']]
+ keylayout();klavier.cache_clear()
+ for _,_,part in states:
+  part.update(plots=systems,rows=len(systems))
+ return states
+
+def activate(state):
+ globals().update(state)
+ header.cache_clear()
+
 def run():
  global args
  ap=argparse.ArgumentParser()
@@ -353,17 +401,35 @@ def run():
  ap.add_argument('--frame',type=float)
  ap.add_argument('--clean',action='store_true')
  ap.add_argument('--gpu',action='store_true')
+ ap.add_argument('--cover',type=Path,help='Use a 1920x1080 title page as frame zero')
+ ap.add_argument('--no-cover',action='store_true',help='Render a score-only preview')
  args=ap.parse_args()
- load_score(args.score);layout();keylayout()
+ states=prepare(args.score)
+ cover=args.cover or ROOT/'covers'/'bilibili'/(args.score.stem+'-16x9.jpg')
+ card=None
+ if not args.no_cover and (args.cover or cover.exists()):
+  with Image.open(cover) as page:
+   if page.size!=(W,H):raise ValueError('Expected a 1920x1080 cover')
+   card=np.asarray(page.convert('RGB'))
  if args.frame is not None:
-  Image.fromarray(render(args.frame)).save(args.output);return
+  start,_,state=next(x for x in states if x[0]<=args.frame*SR<x[1])
+  activate(state)
+  frame=card if args.frame==0 and card is not None else render(args.frame-start/SR)
+  Image.fromarray(frame).save(args.output);return
  with tempfile.TemporaryDirectory(dir='.') as tmp:
-  y=make_audio();wav=Path(tmp)/'play.wav';wavfile.write(wav,SR,y)
+  y=np.empty((states[-1][1],2),dtype=np.int16)
+  for start,end,state in states:
+   activate(state)
+   y[start:end]=make_audio()
+  wav=Path(tmp)/'play.wav';wavfile.write(wav,SR,y)
   encoder=['-c:v','h264_nvenc','-preset','p5','-rc','vbr','-cq','16','-b:v','0'] if args.gpu else ['-c:v','libx264','-crf','16','-preset','veryfast','-threads','6']
   cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-s','1920x1080','-r',str(args.fps),'-i','-','-i',wav,*encoder,'-pix_fmt','yuv420p','-movflags','+faststart','-c:a','aac','-b:a','224k','-metadata','title='+score['title'],'-metadata','comment='+score['source']+' | '+CC,args.output]
   with sp.Popen(cmd,stdin=sp.PIPE) as proc:
-   for j in range(math.ceil(len(y)*args.fps/SR)):
-    proc.stdin.write(render(j/args.fps).data)
+   for start,end,state in states:
+    activate(state)
+    for j in range(math.ceil(start*args.fps/SR),math.ceil(end*args.fps/SR)):
+     frame=card if j==0 and card is not None else render(j/args.fps-start/SR)
+     proc.stdin.write(frame.data)
    proc.stdin.close()
    if proc.wait()!=0:raise RuntimeError('FFmpeg failed')
 if __name__=='__main__':run()

@@ -7,3 +7,7 @@ result.mp4
 review/
 videos/tmp*/
 repo-path.txt
+publisher-path.txt
+node_modules/
+*.mp4
+*.zip
