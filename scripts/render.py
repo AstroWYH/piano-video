@@ -90,7 +90,7 @@ def load_score(path):
 def sample(p):
  bank={60:'C4',63:'Ds4',66:'Fs4',69:'A4',72:'C5',75:'Ds5',78:'Fs5'}
  k=min(bank,key=lambda k:abs(k-p))
- if abs(k-p)>12:raise ValueError('Add a piano sample near MIDI '+str(p))
+ if abs(k-p)>12 and not 36<=p<48:raise ValueError('Add a piano sample near MIDI '+str(p))
  a=sp.check_output(['ffmpeg','-v','error','-i',ROOT/'assets'/'piano'/(bank[k]+'.mp3'),'-ar',str(SR),'-ac','2','-f','f32le','-'])
  x=np.frombuffer(a,dtype='<f4').reshape(-1,2)
  x=x[max(0,np.argmax(abs(x).max(axis=1)>.004)-70):]
@@ -106,6 +106,15 @@ def make_audio():
   length=(e['off']-e['q']+e.get('held',0))*sec
   v=(1 if e['lead'] else .535)*(.9 if e['q'] else 1.015)
   v*=score.get('dynamics',{}).get(str(e['m']),1)
+  if score.get('pop'):
+   chord=groups[e['m'],e['h'],e['j']]
+   if len(chord)>1:
+    v*=.91 if e is chord[-1] and e['h']==0 else .59
+   if e['q']%1:v*=.91
+   if e['mid']<48:v*=1.12
+   if score.get('bar_pedal'):
+    # Release the damper just before each new bass. Key lights show fingers only.
+    length=max(length,(float(beats)-e['q'])*sec-.065)
   x=sample(e['mid'])[:min(len(y)-i,round((length+.51)*SR))].copy()
   x*=np.exp(-np.maximum(0,np.arange(len(x))/SR-length)/.067)[:,None]
   y[i:i+len(x)]+=x*v*(np.array([.94,1]) if e['h']==0 else np.array([1,.94]))
@@ -113,7 +122,7 @@ def make_audio():
  for dt,v in [(.024,.08),(.041,.046),(.084,.025),(.111,.015),(.159,.009)]:
   j=round(SR*dt);z[j:]+=y[:-j,::-1]*v
  z[-5000:]*=np.linspace(1,0,5000)[:,None]
- return np.int16(z*(27500/np.max(abs(z))))
+ return np.int16(z*(score.get('peak',27500)/np.max(abs(z))))
 def xmlrow(start,end):
  a,b=score['meter']
  s='<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><meiHead><fileDesc><titleStmt><title>Exercise</title></titleStmt><pubStmt/></fileDesc></meiHead><music><body><mdiv><score>'
@@ -121,7 +130,8 @@ def xmlrow(start,end):
  if 'solo' in score:s=s.replace(' symbol="brace"','')
  for j,c in enumerate(score['clefs'],1):
   if score.get('solo',j-1)!=j-1:continue
-  s+=f'<staffDef n="{j}" lines="5" clef.shape="{c}" clef.line="{2 if c=="G" else 4}"/>'
+  key=' keysig="1s"' if score.get('key')=='G' else ' keysig="1f"' if score.get('key')=='F' else ''
+  s+=f'<staffDef n="{j}" lines="5" clef.shape="{c}" clef.line="{2 if c=="G" else 4}"{key}/>'
  s+='</staffGrp></scoreDef><section>'
  for m in range(start,end+1):
   a,b=score.get('repeat',[0,0])
@@ -132,7 +142,14 @@ def xmlrow(start,end):
   for h in range(2):
    if score.get('solo',h)!=h:continue
    s+=f'<staff n="{h+1}"><layer n="1">'
-   for j in range(len(score['bars'][m-1][h].split())):
+   size=len(score['bars'][m-1][h].split())
+   # In 4/4 keep beams within each beat. Do not beam across rests or the middle of a bar.
+   def beam(j):
+    if not score.get('pop') or not 0<=j<size:return None
+    e=groups[m,h,j][0]
+    if e['mid'] is not None and e['dur']<=.5:return int(e['q']/1.5) if score['meter']==[6,8] else int(e['q'])
+   for j in range(size):
+    if beam(j)!=None and beam(j)!=beam(j-1) and beam(j)==beam(j+1):s+='<beam>'
     notes=groups[m,h,j]
     p=notes[0]['p'];d=notes[0]['d']
     attr=f' dur="{d.strip(".")}"'+(' dots="1"' if '.' in d else '')
@@ -143,8 +160,15 @@ def xmlrow(start,end):
     for e in notes:
      p=e['p']
      acc=(' accid="'+('s' if p[1]=='#' else 'f')+'"') if len(p)==3 else ''
+     if score.get('key')=='G' and p[0]=='F':
+      if p[1]!='#':raise ValueError('G major requires F# in these studies')
+      acc=' accid.ges="s"'
+     if score.get('key')=='F' and p[0]=='B':
+      if p[1]!='b':raise ValueError('F major requires Bb in these studies')
+      acc=' accid.ges="f"'
      s+=f'<note xml:id="{e["id"]}" pname="{p[0].lower()}" oct="{p[-1]}"{attr}{acc}/>'
     if len(notes)>1:s+='</chord>'
+    if beam(j)!=None and beam(j)!=beam(j+1) and beam(j)==beam(j-1):s+='</beam>'
    s+='</layer></staff>'
   for h,bar in score.get('ties',[]):
    if m!=bar or m>=end:continue
@@ -177,7 +201,7 @@ def layout():
  tk.setOptions(dict(pageWidth=2400,pageHeight=1000,breaks='none',pageMarginLeft=0,pageMarginRight=0,pageMarginTop=0,pageMarginBottom=0,adjustPageHeight=True,spacingStaff=10,spacingLinear=.785,spacingNonLinear=.478,footer='none',header='none',font='Bravura',mnumInterval=0))
  encoded='phrases' in score
  if encoded:
-  tk.setOptions(dict(pageWidth=score.get('page_width',2750),pageHeight=5000,breaks='encoded',minLastJustification=0.0,spacingLinear=.51,spacingStaff=6,slurCurveFactor=.75))
+  tk.setOptions(dict(pageWidth=score.get('page_width',2750),pageHeight=score.get('page_height',5000),breaks='encoded',minLastJustification=0.0,spacingLinear=.51,spacingStaff=6,slurCurveFactor=.75))
   if rows==1:tk.setOptions(dict(breaks='none'))
   if not tk.loadData(xmlrow(1,count)):raise ValueError('engraving error')
   svg=tk.renderToSVG(1)
@@ -201,6 +225,7 @@ def layout():
    return [int(z) for z in re.findall(r'-?\d+',list(st)[idx].attrib['d'])]
   left,top,_,_=xy(staves[0]);_,bot,right,_=xy(staves[-1],4)
   span=64 if 'solo' in score else (110 if encoded else 147)
+  if score.get('pop'):span=120
   y0=(ROW-span)//2
   sy=span/(bot-top)
   width=1762 if last-first+1==per else min(1762,round(1762*(last-first+1.45)/per))
@@ -244,6 +269,7 @@ def layout():
   for e in deco:
    grp=groups[e['m'],e['h'],e['j']]
    fg=' + '.join(n['fg'] for n in grp)
+   if score.get('pop'):fg='+'.join(n['fg'] for n in grp)
    ypos=(14,233) if encoded else (17,228)
    if 'solo' in score:ypos=(22,220)
    text(d,round(sum(n['x'] for n in grp)/len(grp)),ypos[e['h']],fg,24 if 'solo' in score else (21 if encoded else 22),COL[e['h']],'num')
@@ -251,11 +277,13 @@ def layout():
    offset=20 if m==score.get('repeat',[0])[0] and m>1 else 6
    if m==first:offset=-52
    number_y=123
+   if score.get('pop') and m!=first:offset=-8;number_y=41
    if 'solo' in score and m!=first:number_y=30 if score['solo'] else 211
    text(d,edges[m][0]+offset,number_y,str(m),15,(103,115,122),'num','lm')
   if 'solo' in score:
    text(d,46,22,score['label'],21,INK,'bold','lm')
    d.line((46,ROW-1,W-46,ROW-1),fill=(230,230,225),width=1)
+  if score.get('pop'):d.line((52,ROW-1,W-52,ROW-1),fill=(231,231,225),width=1)
   plots.append(np.asarray(im).copy())
   print(first,last,'scale',round(ratio,2),flush=True)
 
@@ -327,7 +355,7 @@ def header(tip):
  if tip:text(d,W/2,34,tip,27,(56,76,87),'bold')
  for x,h,txt in [(1370,1,'左手指法'),(1520,0,'右手指法')]:
   d.ellipse((x-8,26,x+8,42),fill=COL[h]);text(d,x+20,35,txt,22,COL[h],'bold','lm')
- text(d,1850,35,'每分钟 '+str(round(60/sec))+' 拍',22,INK,'bold','rm')
+ text(d,1850,35,('大拍 '+str(round(40/sec))+' / 分' if score['meter']==[6,8] else '每分钟 '+str(round(60/sec))+' 拍'),22,INK,'bold','rm')
  d.line((58,67,W-58,67),fill=(222,221,216),width=2)
  return np.asarray(im)
 def render(t):

@@ -8,7 +8,7 @@ const song=select(['STSong','Songti SC','Noto Serif CJK SC','SimSun'])||sans
 const numeral=select(['Baskerville Old Face','Baskerville','Times New Roman'])||song
 if(!sans)throw Error('Install a Chinese typeface (Microsoft YaHei, PingFang SC or Noto Sans CJK SC)')
 const ink='#182c36',green='#087f82',paper='#faf8f1',rule='#abc0ba'
-function layout(art,n,title,w,h) {
+function layout(art,n,title,w,h,pop) {
   const page=createCanvas(w,h), g=page.getContext('2d')
   const v=w<h, small=w===1440, u=v?.84:small?.84:1, edge=v?80:small?102:144
   g.fillStyle=paper;g.fillRect(0,0,w,h)
@@ -31,14 +31,20 @@ function layout(art,n,title,w,h) {
   const top=v?118:110
   circle(edge+29,top,29,green);circle(edge+40,top-10,24,paper)
   spaced('晚上学音乐',edge+200,top,40,49,ink,sans,1)
-  spaced('钢琴跟弹',w-edge-98,top,40,51,green,sans,1)
+  spaced(pop?'流行钢琴30练':'钢琴跟弹',w-edge-(pop?148:98),top,40,pop?47:51,green,sans,1)
   line(edge,w-edge,top+65)
   g.save();g.translate(w/2,v?441:385);g.scale(u,u)
+  if(pop){
+    spaced('第',-293,5,152,160,ink,song,4)
+    label(String(n).padStart(2,'0'),0,0,304,green,numeral,4)
+    label('练',293,5,152,ink,song,4)
+  } else {
   const wid=n<10?0:60
   label('拜厄',-264-wid,0,238,ink,song,8)
   label('第',87-wid,24,110,ink,song,3)
   label(String(n),260,0,304,green,numeral,4)
   label('条',425+wid,24,110,ink,song,3)
+  }
   g.restore()
   const mid=v?692:612,space=(v?111:108)*u, xs=(title.length/2+.32)*space
   spaced(title,w/2,mid,94*u,space,green,song,3)
@@ -50,10 +56,12 @@ function layout(art,n,title,w,h) {
   return page.toBuffer('image/jpeg',96)
 }
 async function main(){
-  let list=process.argv.slice(2).map(Number)
+  const pop=process.argv.includes('--pop')
+  let list=process.argv.slice(2).filter(x=>x!=='--pop').map(Number)
+  if(pop&&!list.length)throw Error('Specify exercise numbers after --pop')
   if(!list.length) list=fs.readdirSync(path.join(root,'assets')).filter(s=>/^beyer-\d{3}\.json$/.test(s)).map(s=>Number(s.slice(6,9)))
   for(const n of list){
-    const stem='beyer-'+String(n).padStart(3,'0')
+    const stem=(pop?'pop-':'beyer-')+String(n).padStart(3,'0')
     const score=path.join(root,'assets',stem+'.json')
     const data=JSON.parse(fs.readFileSync(score,'utf8').replace(/^\uFEFF/,''))
     const music=(...flags)=>loadImage(cp.execFileSync(process.env.PIANO_PYTHON||'python',[path.join(__dirname,'incipit.py'),score,...flags],{maxBuffer:8*1024*1024}))
@@ -61,7 +69,7 @@ async function main(){
     const title=data.cover_title || (n<=3?data.book:data.title)
     if(!title||title.length<2||title.length>5)throw Error('Set cover_title for '+stem)
     for(const [w,h,ratio,platforms] of [[1920,1080,'16x9',['bilibili']],[1440,1080,'4x3',['bilibili','douyin']],[1080,1440,'3x4',['douyin','xiaohongshu']]]){
-      const jpg=layout(w<h?portrait:art,n,title,w,h)
+      const jpg=layout(w<h?portrait:art,n,title,w,h,pop)
       for(const platform of platforms){
         const folder=path.join(out,platform);fs.mkdirSync(folder,{recursive:true})
         fs.writeFileSync(path.join(folder,stem+'-'+ratio+'.jpg'),jpg)

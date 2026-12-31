@@ -1,10 +1,21 @@
 # 钢琴跟弹视频
 
-**[第 1–30 条目录与练习进度](PROGRESS.md)**　·　[第一条谱面](assets/beyer-001.json)　·　[布谷鸟谱面](assets/beyer-011.json)　·　[制作 Skill](SKILL.md)
+**[流行钢琴30练 · 视频与练习目录](POP30.md)**　·　[拜厄 1–30 条与进度](PROGRESS.md)　·　[第一条谱面](assets/beyer-001.json)　·　[布谷鸟谱面](assets/beyer-011.json)　·　[制作 Skill](SKILL.md)
 
 ![第 12 小节换手预备](videos/beyer-011.png)
 
 每条一个视频，上方三行谱，底部固定键盘。第 1、2 条随变奏推进换行。青色数字是左手指法，橙色数字是右手指法。拇指为 1，小指为 5。空圈提示下一处手位，亮键时再弹。第 18 条的「3 + 1」表示中指和拇指同时按键。
+
+## 流行钢琴30练
+
+从固定手位和双手交接开始，逐步加入音阶、转位、分解和弦、切分、双音与踏板，最后六首用完整小品串起来。点[目录](POP30.md)里的 BV 号看视频，点 JSON 查看谱面和逐音指法。已安装下方依赖时可以在本地重建任一首。
+
+~~~powershell
+python scripts/render.py assets/pop-015.json videos/pop-015.mp4
+python scripts/check_pop.py 15
+~~~
+
+全套生成与检查见 [Skill](SKILL.md#流行钢琴30练)。拜厄与原创练习的编号彼此独立。
 
 ## 换电脑继续
 
@@ -29,7 +40,7 @@ git pull --ff-only
 
 打开 [B 站](covers/bilibili)、[抖音](covers/douyin)、[小红书](covers/xiaohongshu) 目录，按三位编号取图。小红书由作者手动发布。视频使用 1920 × 1080 横版作为第一帧，第二帧恢复跟弹，音频从零秒开始。4:3 图为 1440 × 1080，3:4 图为 1080 × 1440。
 
-已有封面可直接用于渲染。新曲或更改曲目、谱面后，先按下节安装 Python 依赖，再用 Node.js 和 npm 运行以下命令。示例只生成第 1–3 条，省略编号则重新生成全部。模板取自对应 JSON 的开头小节，可设置 cover_title 指定二至五字的副标题。默认使用华文宋体和微软雅黑。
+已有封面可直接用于渲染。新曲或更改曲目、谱面后，先按下节安装 Python 依赖，再用 Node.js 和 npm 运行以下命令。示例只生成第 1–3 条，省略编号则重新生成拜厄系列全部封面。模板取自对应 JSON 的开头小节，可设置 cover_title 指定二至五字的副标题。默认使用华文宋体和微软雅黑。
 
 ~~~powershell
 npm.cmd install --ignore-scripts --no-fund --no-audit
