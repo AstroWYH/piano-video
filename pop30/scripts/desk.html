@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流行钢琴30练 2.1 · 晚上学音乐</title>
+<style>
+:root{--ink:#1c363b;--teal:#006d70;--line:#d9dfd9;--paper:#faf8f1;--muted:#54676b}*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Microsoft Yahei",sans-serif;margin:0}header,.row,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;padding:14px 0;border-bottom:1px solid #adc7c3}header strong{letter-spacing:2px}header i{display:inline-block;width:18px;height:18px;background:var(--teal);border-radius:100%;position:relative;vertical-align:-3px;margin-right:8px}header i:before{content:"";position:absolute;left:6px;bottom:5px;width:15px;height:15px;border-radius:100%;background:var(--paper)}
+main,header{width:min(96%,1640px);margin:auto}main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:30px;padding:16px 0 36px}
+h1,h2,p{margin:0}h1,h2{font-family:STKaiti,KaiTi,serif;font-weight:500}h1{font-size:27px;letter-spacing:1px}h2{font-size:28px}h3{font-size:13px;letter-spacing:1.5px;color:var(--teal);margin:16px 0 6px}
+aside{padding:0 13px 0 0;border-right:1px solid var(--line);max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}
+aside h3:first-child{margin-top:0}button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #bdd0cd;border-radius:6px;padding:6px 12px;background:#fffdf7}button:hover,select:hover,aside button:hover{background:#e6eee8}button:focus-visible,a:focus-visible{outline:2px solid #008b97}
+aside button{display:flex;align-items:center;gap:13px;text-align:left;width:100%;border:none;background:transparent;padding:7px 10px}button b,h2 b{font:normal 1.15em Georgia;color:var(--teal)}button[aria-current=true]{color:var(--teal);background:#deece9;font-weight:bold}button[aria-pressed=true],button.solid{background:var(--teal);color:white;border-color:var(--teal)}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+#intro{justify-content:space-between;margin-bottom:12px}#skill{font-size:14px;color:var(--muted)}#stat{margin-left:auto;white-space:nowrap;color:var(--teal);font-variant-numeric:tabular-nums}
+video{width:100%;display:block;background:#fffdf8;aspect-ratio:16/9;max-height:calc(100vh - 310px);min-height:230px;outline:1px solid var(--line)}
+nav{gap:8px;margin:14px 0}#panel{border-top:1px solid var(--line);padding:15px 0;display:flex;align-items:flex-start;gap:18px}#panel p{color:var(--muted);margin-top:4px;font-size:14px}#panel button{white-space:nowrap}footer{font-size:13px;justify-content:space-between;color:var(--muted)}
+#pick{display:none}small{color:var(--muted);letter-spacing:0;font-size:13px}
+@media(max-width:990px){main{display:block;padding-top:8px}aside{display:none}#pick{display:block;margin-bottom:8px;width:100%}#stat{margin-left:0}video{max-height:none;min-height:0}h1{font-size:22px}h2{font-size:23px}header{gap:5px}header strong{font-size:13px}#panel{flex-wrap:wrap;gap:8px}nav{font-size:14px}}
+#route{gap:5px;font-size:13px;color:var(--teal)}#route button{font-size:13px;padding:4px 7px}#route button[aria-current=true]{background:#deece9;border-color:#78adaa;color:#00585b}
+@media(max-width:680px){#route{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:3px 0}#route button{flex-shrink:0}#skill{font-size:13px}}
+</style></head><body>
+<header><div class="row"><strong><i></i>晚上学音乐</strong><h1>流行钢琴30练</h1><small>2.1 精修版</small></div><div class="row" id="route"><strong>左手专项</strong></div><a href="scores/pop30-v2.1.pdf" target="_blank">打开全册五线谱 ↗</a></header>
+<main><aside id="list"></aside><section>
+<select id="pick" aria-label="选曲"></select>
+<div id="intro" class="row"><h2 id="title"></h2><span id="skill"></span><div class="row"><a id="sheet" target="_blank">本页谱 ↗</a><a id="audio" target="_blank">听音频 ↗</a><a id="movie" target="_blank">开视频 ↗</a></div></div>
+<video id="v" controls playsinline preload="metadata" aria-label="三行谱跟弹"></video>
+<nav><button id="whole">从头弹</button><select aria-label="选择练习小节" id="block"></select><button id="go">从选段开始</button><button id="loop" aria-pressed="false">循环选段</button><span id="stat"></span></nav>
+<div id="panel"><button id="focus" class="solid"></button><div><strong id="test"></strong><p id="guide"></p></div></div>
+<footer><span>青色为左手，橙色为右手。1 指是拇指，5 指是小指。</span><span>空格键播放或暂停</span></footer>
+</section></main>
+<script>
+const pieces=__LESSONS__, $=id=>document.getElementById(id),v=$('v'), pad=n=>('0'+n).slice(-2);
+let current,span,looping=false,at=0;
+for(const [i,p] of pieces.entries()){
+ if(i%6===0){const group=document.createElement('h3');group.textContent=p.unit;$('list').append(group)}
+ const button=document.createElement('button');button.innerHTML='<b>'+pad(i+1)+'</b>'+p.title;button.onclick=()=>load(i);$('list').append(button);$('pick').add(new Option(pad(i+1)+'  '+p.title+'  ·  '+p.focus,i));
+}
+const buttons=[...$('list').querySelectorAll('button')];
+const route=[[6,'起步'],[14,'换位'],[19,'四拍'],[21,'降号'],[26,'八拍'],[30,'合手']];
+const shortcuts=route.map(([n,label])=>{
+ const el=document.createElement('button');el.textContent=pad(n)+' '+label;
+ el.title='循环《'+pieces[n-1].title+'》第 '+pieces[n-1].goal.slice(0,2).join('–')+' 小节';
+ el.onclick=()=>{load(n-1);$('focus').onclick();buttons[n-1].scrollIntoView({block:'nearest'})};
+ $('route').append(el);return el
+});
+function setLoop(on){looping=on;$('loop').setAttribute('aria-pressed',String(on));$('loop').textContent=on?'停止循环':'循环选段'}
+function load(i){
+ if(!Number.isInteger(i)||i<0||i>=30)i=0;
+ shortcuts.forEach((el,j)=>el.setAttribute('aria-current',String(route[j][0]===i+1)));at=i;const p=pieces[i],stem='pop-0'+pad(i+1);current=p;span=p.secondsPerBar;
+ setLoop(false);v.onloadedmetadata=null;v.pause();v.poster='covers/bilibili/'+stem+'-16x9.jpg';v.src='videos/'+stem+'.mp4';$('audio').href='audio/'+stem+'.mp3';$('movie').href=v.src;$('sheet').href='scores/pop30-v2.1.pdf#page='+(i+2);
+ $('title').innerHTML='<b>'+pad(i+1)+'</b>  '+p.title;$('skill').textContent=p.focus+'  ·  '+p.key+'  ·  '+p.tempo;
+ const [a,b,q,g]=p.goal;$('focus').textContent='练第 '+a+'–'+b+' 小节';$('test').textContent=q;$('guide').textContent=g;
+ $('block').replaceChildren(new Option('重点  '+a+'–'+b,a+','+b));
+ const clips={6:[[15,15,'左手两拍']],14:[[19,19,'收回手位']],19:[[10,10,'左手四拍'],[11,12,'接成六拍'],[12,12,'旋律休止']],21:[[13,13,'降号跑动'],[16,16,'还原与降号']],24:[[22,22,'大小三和弦']],26:[[17,17,'左手第一组'],[18,18,'左手第二组'],[17,19,'接回八分音符']],29:[[17,18,'右手八拍']],30:[[9,10,'左手八拍'],[25,28,'右手换位'],[27,27,'右手穿指']]};
+ for (const [x,y,label] of clips[p.n]||[])$('block').add(new Option(label+'  '+x+(y>x?'–'+y:''),x+','+y));
+ for(let j=1;j<=p.bars;j+=4)$('block').add(new Option('第 '+j+'–'+(j+3)+' 小节',j+','+(j+3)));
+ $('pick').value=i;buttons.forEach((el,k)=>el.setAttribute('aria-current',String(i===k)));location.hash=String(i+1);update();
+}
+function seekBar(n){
+ const start=(n-1)*span+.002;
+ v.onloadedmetadata=null;
+ if(v.readyState===0)v.onloadedmetadata=()=>{v.onloadedmetadata=null;v.currentTime=start};
+ v.currentTime=start;v.play().catch(()=>{});
+}
+function selected(){return $('block').value.split(',').map(Number)}
+$('go').onclick=()=>seekBar(selected()[0]);$('block').onchange=()=>setLoop(false);
+$('loop').onclick=()=>{setLoop(!looping);if(looping)seekBar(selected()[0])};
+$('whole').onclick=()=>{setLoop(false);seekBar(1)};
+$('focus').onclick=()=>{$('block').selectedIndex=0;setLoop(true);seekBar(selected()[0])};
+$('pick').onchange=()=>load(+$('pick').value);
+function update(){const m=Math.min(current.bars,Math.floor((v.currentTime||0)/span)+1);$('stat').textContent='第 '+m+' / '+current.bars+' 小节'}
+function tick(){if(looping&&!v.paused&&!v.seeking&&v.currentTime>=selected()[1]*span-.005)v.currentTime=(selected()[0]-1)*span+.002;requestAnimationFrame(tick)}
+v.ontimeupdate=update;v.onended=()=>{if(looping)seekBar(selected()[0])};document.onkeydown=e=>{if(e.code==='Space'&&!['SELECT','VIDEO','INPUT','BUTTON','A'].includes(e.target.tagName)){e.preventDefault();v.paused?v.play():v.pause()}};
+window.onhashchange=()=>{const i=+location.hash.slice(1)-1;if(i!==at)load(i)};
+load(+location.hash.slice(1)-1);buttons[at].scrollIntoView({block:'nearest'});tick()
+</script></body></html>

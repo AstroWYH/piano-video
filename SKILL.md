@@ -67,20 +67,6 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 流行钢琴30练
 
-原创练习使用 pop-NNN 文件名，与拜厄分开。先查 [目录](POP30.md) 和 [B 站记录](pop-publication.json)。第 1、15、30 练沿用已认可的三首试弹版。目标是以短音型训练手指控制，再逐步带到流行伴奏和旋律，避免大量重复识谱。标题沿用「流行钢琴30练」，不加「成人」。不套用拜厄投稿标题或标签。
+只维护 [2.1 精修版](pop30/README.md)。在 pop30 目录下操作，谱源为 assets/pop-NNN.json。先查[曲目与版本](POP30.md)和[发布记录](pop-publication.json)。保持一曲一个常速视频，三行五线谱、左右手指法、琴键和声音同步。左手专项为第 6、14、19、21、26、30 练。
 
-在 assets/pop-NNN.json 记录曲谱、逐音建议指法、练习要点及速度。pop 是练习编号，4/4 的八分与十六分音符按拍连梁。key 为 G 时两谱表都显示一个升号，音高仍写 F#，key 为 F 时两谱表都显示一个降号，音高写 Bb。这两个调暂不支持调内还原。第 16 练按 6/8 拍分组，速度按四分音符记录，视频用附点四分音符显示大拍。bar_pedal 只延长音频中的共鸣，键盘显示实际触键。低音最低到 C2。每行四小节，避免满屏指法拥挤。
-
-~~~powershell
-# 在装好依赖的环境中运行。重做单首时将 $numbers 改成相应的数字。
-$numbers = 1..30
-node scripts/covers.cjs --pop $numbers
-New-Item -ItemType Directory -Force -Path videos | Out-Null
-foreach ($n in $numbers) {
-    $id = '{0:D3}' -f $n
-    python scripts/render.py "assets/pop-$id.json" "videos/pop-$id.mp4"
-}
-python scripts/check_pop.py $numbers
-~~~
-
-检查脚本默认核验全套曲目，包括非整拍起音、调号、双音和八度、音画同步以及封面。新曲需扩展曲式、指法及节奏检查。手工复看同音延续、跨手避让和换位，试弹反馈与制作状态分开记。
+修改后依次运行 scripts/preflight.py、scripts/audit21.py、scripts/batchpop.py 加编号、scripts/book.py、scripts/package_v2.py 和 node scripts/test_page.cjs。只修改目标曲目的谱源，逐音检查包括调号、临时记号、保持音、声部与指法。成片、导出音频和本地日志不提交。原投稿换源保留 BV 号，先核对后台版本与草稿，勿直接发布旧稿。

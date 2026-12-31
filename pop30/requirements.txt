@@ -1,0 +1,8 @@
+numpy==2.4.3
+scipy==1.17.1
+Pillow==12.2.0
+opencv-python-headless==5.1.0.95
+verovio==6.5.0
+resvg-py==0.6.0
+reportlab==5.0.1
+PyMuPDF==2.1
