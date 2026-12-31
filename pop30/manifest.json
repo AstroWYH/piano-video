@@ -37,7 +37,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-001.json": "268a281532e17fb6452a51cda52608d1404cdca0f4845ea2b977eda83287a637",
+        "assets/pop-001.json": "781e13bce9fa27b29b3bf0d21346df3a2f113a5fa1d83c23cf6edb4d78ed4968",
         "videos/pop-001.mp4": "20777388f480a464c75a496b17836b38b4452cecfad4479d9b666d616ff785cf",
         "audio/pop-001.mp3": "443216a3794be2a5a6cbf414ce026856d9886824c04e2da23e1e60d3dba58acc"
       }
@@ -67,7 +67,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-002.json": "376fe19d4c702af5980014365081e76b083d2beac28a44656c0695d9782f9381",
+        "assets/pop-002.json": "b629a49326f14577ca75077e71c2db6d16b390ba709a027a61defe811e6bd4b7",
         "videos/pop-002.mp4": "e1b5122c103c919a1f0a1902c659d1a843d4b43215d29677c6d81712417a7484",
         "audio/pop-002.mp3": "7afde32e3ae20dfb0a0b5f06212b1bbe8f2fd6ca6748322c7d4ebcf313f67e0b"
       }
@@ -97,7 +97,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-003.json": "d38d64552bc2f210dbe00c788083081f528e8a8ed7ef508b33de1ec8ca6d0f96",
+        "assets/pop-003.json": "39d5a0d9869af612a8a9d4841f4e86b385e82ac1114ae03cd9008398b341fe59",
         "videos/pop-003.mp4": "7b6067cb26b9e4b5731e908da9823e80b752bb889e059271848496b5ea196669",
         "audio/pop-003.mp3": "3d13d1dab096d40312843dc253c1097f616aa61902227b50130cf441f332b989"
       }
@@ -127,7 +127,7 @@
       "blackKeys": 61,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-004.json": "5ea9e34f13b4abad06cd2637fa670f71589266f3a816ce2bb98481273a71d822",
+        "assets/pop-004.json": "317ec82a8f57b18aa7458a20dcbe60c0f51d7eb8a79066df7b56e839090be7b2",
         "videos/pop-004.mp4": "5482b84c963c45d1e665c15c97986bfd34edff6c28e6993dec6fc2093cbcffdd",
         "audio/pop-004.mp3": "6e67133f27e583671f086130ddb1d4e5d4180c2273b9525797ac7901fe9f8019"
       }
@@ -157,7 +157,7 @@
       "blackKeys": 45,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-005.json": "fefb886cb40f60d2dead647c166466361cad066c7366a83c561a76598d7dcc29",
+        "assets/pop-005.json": "ec51ef4e165fd615294b2ab8cbe49aa6c99cb6f8b6d3c1a32ee65acee0c44d53",
         "videos/pop-005.mp4": "5a0f5200fb86083e6da18184bcf98eee9067b65d4726217120f55896a75d03b7",
         "audio/pop-005.mp3": "04b6ef596d5204eff1439a876640c7f3fef185f90da677028d1ead1476493d60"
       }
@@ -187,7 +187,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-006.json": "97eea90e75316cda03b3bbb1a90c5c1a12d9ef796ccd2a0c6c267a5cc1d35eb8",
+        "assets/pop-006.json": "78b55e9b672d8dc1061e188663177264b684fe5c095d510f238c34641a6a730e",
         "videos/pop-006.mp4": "c993ca36e407c355b37dd634696da7bb65452d79c90ecc203fb6b98a897f1cde",
         "audio/pop-006.mp3": "a4cf4fa84f2e66dd10717a1e829516a4ce4bbcbb02f061f7a45bc3221110ccce"
       }
@@ -217,7 +217,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-007.json": "87dba51a40bb975b62c5f2e16ad79831eb5ac90d48b3a1a2b952dc70494ef4c3",
+        "assets/pop-007.json": "0308fecd3891ebd1d955b638054199cda1b219fbc99e3a460d8af43d0489bd72",
         "videos/pop-007.mp4": "0022d7f55cd713a66de17dd9a7be16e6f1c0356435c4aa0d5eac926a6b23d309",
         "audio/pop-007.mp3": "0c4dd043a210b5d2fac41db6fe128a8a0c4d4b68b189ebf0be38d6043863744e"
       }
@@ -247,7 +247,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-008.json": "00725e5a4ddcb17e34d6c34ed3ea49c6e462a6cd1dc8345fa321ffcb80401933",
+        "assets/pop-008.json": "dd9a9d9f45873f9a16f7a9827a6fc72820ea50c50c631e0541611d492b9ce606",
         "videos/pop-008.mp4": "e2b01694391515e61dc704bfe121134ef0ed939e9aa5aa77157d392d56e9836e",
         "audio/pop-008.mp3": "682d773e21bff479ff24126231d94c700426f314daa8a12f36b0e81c8d7cc225"
       }
@@ -277,7 +277,7 @@
       "blackKeys": 17,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-009.json": "b56f2c0bd7d0ab1afd16e5b50d14ef217099a4117e7dd4062360e31b89b97669",
+        "assets/pop-009.json": "36abc83ecc1b539c6b0de11368832deba350118b39bd36ed9edb24b02f1ad46f",
         "videos/pop-009.mp4": "4858d6f67324cf70d2b6e51acbbb886ed62ce67f1f43dc13565890694170941c",
         "audio/pop-009.mp3": "7969170144320f9d0a1a60916646e5578425b047c984e7abca0b618df73c4730"
       }
@@ -307,7 +307,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-010.json": "cee86f0061487291e31697320057c23cf347dfb28e6c0550f4e7256a73d126eb",
+        "assets/pop-010.json": "d3169d9155e0e69e261c70959dafbfdbe834030a73b832bea5ac05561d930ebf",
         "videos/pop-010.mp4": "b6628038cdfc3c2c1be7edcd4730f4faa098bc91e75daf4b0da9bda8c9d4a93e",
         "audio/pop-010.mp3": "2f4cad1a318dc1754366dba9fba26c4ca91fabc911a980f226518c12afde0314"
       }
@@ -337,7 +337,7 @@
       "blackKeys": 32,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-011.json": "4b915ad5bade5cc8230da81ce9747d79cd5232287637a0cb4a5a431e5b8fdb56",
+        "assets/pop-011.json": "c6155a2a0c1a42b443600eb1f60adb413212d12b1659ee29d104a70c07232eb8",
         "videos/pop-011.mp4": "6282eaad49b8881df94b93eb6841c672d48f6fdfc8b9634ae4e22f8c7758bfd4",
         "audio/pop-011.mp3": "8a87eed11cd2b3e91ef144b748c3d2bc86852c4dea61f59874e9f6f136b16c5f"
       }
@@ -367,7 +367,7 @@
       "blackKeys": 80,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-012.json": "ac5afa5ffe533f7c0fee6e0318a9067d727761b29e1eac757f4484628264beda",
+        "assets/pop-012.json": "f15d62ac62ed6613ff71f5d4090604d205169bf71649bf8778f77f5d8c7e8a70",
         "videos/pop-012.mp4": "73c7c7e05aba96d4e06febf981b38ffe9ddf1e91f8575e1933aabd89f7c4f199",
         "audio/pop-012.mp3": "b10feb85e5ff70753f4f86625bed25bdd602657d363a8da9861794ed894351c0"
       }
@@ -397,7 +397,7 @@
       "blackKeys": 16,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-013.json": "02364047fac599b9f90c99dca02c1c12c36da479a1f302d533cdf53cdaebcfb2",
+        "assets/pop-013.json": "8b6c8e65eaf7cff89b10eaddbf0027dd414fa473dd104ddb91ec26b014af74c0",
         "videos/pop-013.mp4": "69f89563476bfb22d0f2a5a2bffbafc99260b492ed75ffb32e8e82e74c001ed8",
         "audio/pop-013.mp3": "24adccde6c25f47e251be5653b855e929658fa969e293ae81645ba03f6aa1d57"
       }
@@ -427,7 +427,7 @@
       "blackKeys": 35,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-014.json": "c18a697e02997f7478bf6ec118ff157cce3852f49d8fab11550826b11f08b065",
+        "assets/pop-014.json": "63f3f88b34feca84606cc4e9c14dca0a4cc2ccaa79009d67acd91d314fedbd8b",
         "videos/pop-014.mp4": "bfddff1697dafc8502dbf25bdb38c2fe59914a09f44cb36233378c4a7023b438",
         "audio/pop-014.mp3": "f4ce56b86d208365c94b703aa183b2487919f1f16c718c0a2841f2af16649a86"
       }
@@ -457,7 +457,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-015.json": "3afcb6fae3bde991418d6a9d38fb078a0204b41752316068fc994bebc8de0301",
+        "assets/pop-015.json": "6d869c5773844228fb9b3acdb74ffac2c56b6a952c4ec82e33b7a9f0e916a84c",
         "videos/pop-015.mp4": "cc728c7dcd1e3120abafc35b322e86c8cf2eb6f30d5e684b6f5e902465911e1b",
         "audio/pop-015.mp3": "229fb44d67f078cc5c63253d439b0f5643c0c89b70e2a0aaed27a143cfe8a54c"
       }
@@ -487,7 +487,7 @@
       "blackKeys": 15,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-016.json": "f03c5a32145e1921aaae92d05859a983f7b4d1c2d008c4d213946b4cfbbe76c2",
+        "assets/pop-016.json": "6612f1ecd4a94749d627e3ce7deff5419c47b417dd21db4a328ee0007f6ddf9a",
         "videos/pop-016.mp4": "1d114b0b1c0150abd810b0bdc340dca2d7d59592d61c2634c9f526e3270698e3",
         "audio/pop-016.mp3": "001767ff66496e5c287df680a2ab204437f62d3505e6a3f9c1cbcef09a7df889"
       }
@@ -517,7 +517,7 @@
       "blackKeys": 0,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-017.json": "5821678069b6ebb3ab92f76a90bf1083d21d173a3c9efba99d92e03f1e0a928c",
+        "assets/pop-017.json": "90cc133a8e74e35d1cac406154b2881f470ad7afa0ba491a2e5b1169bb62c586",
         "videos/pop-017.mp4": "767e9296bb33285e68bd552d635ca9feed57392b4cc906bdea07b4ae3bb39e2a",
         "audio/pop-017.mp3": "50554354ef6f3d596b6855223e21306b33a580077200b95dbd9b260a65b98885"
       }
@@ -547,7 +547,7 @@
       "blackKeys": 24,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-018.json": "ed5d75256c227033b9651907929a2d5796539c1bb412d110692fac5671b2ffaa",
+        "assets/pop-018.json": "80a9a62a0f9d580c9642f6aa8b19b66cacadaf4716d812220c548bad2d46deb0",
         "videos/pop-018.mp4": "847bca73e03b2a0918f05afed3ce48c902359d7fbe2ed34462eacce798e55c9e",
         "audio/pop-018.mp3": "353781ce0863c13bbfca3f13cd4ca1d845f7f126c004e2a27d162790a95b3e70"
       }
@@ -577,7 +577,7 @@
       "blackKeys": 71,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-019.json": "8480c98bbd74fc2d5681399615995a096539aa0cdf203519437ebb8510267e83",
+        "assets/pop-019.json": "d20312469a91c57ad1ac5582394439b7c33c7fe9df4d1d6c0f7cb95ba3fccaef",
         "videos/pop-019.mp4": "37c383bd22b5435d5ef1f6dec031b6fc1664f1a1f1008a0812c3bb02e6451cb9",
         "audio/pop-019.mp3": "ea461125a91fe4b5fc4b1d1ba531fd13d77072996894f452c3fb5db0d93b08d9"
       }
@@ -607,7 +607,7 @@
       "blackKeys": 2,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-020.json": "7780f999f6f9f94751a5075c9cc66aeb7c3fd7c9163963630be7e6907134fb20",
+        "assets/pop-020.json": "5e6acc6d75095afb4aab9dfa738cdb386ac05cd960910e0fde8b51c3371946cc",
         "videos/pop-020.mp4": "9830fefcec317bad4ab5f745ac121552a5a4aad6abd90cf814daf320310222d6",
         "audio/pop-020.mp3": "a38a6162bf4ca12b500c21b515167ba3606d65e1d7e78bec4e6e72c20cf317a1"
       }
@@ -637,7 +637,7 @@
       "blackKeys": 79,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-021.json": "a14aef166100c3963c16341140a9282ab9545a9b9054038e86030e5534291218",
+        "assets/pop-021.json": "796fb88f547ce3d1edc964bc9ed2f8976528bce23693ac2ba04fd851766e1614",
         "videos/pop-021.mp4": "184e65b5dcce9c1e0a84e9bb3923daecb56bb3ac4caff0dc88cbbba3aeede120",
         "audio/pop-021.mp3": "76719887d301c46b980bed70c5f23c2dc554ed9872846f08935daff191814d41"
       }
@@ -667,7 +667,7 @@
       "blackKeys": 34,
       "rightHandSixths": 18,
       "sha256": {
-        "assets/pop-022.json": "d601f2ba7ac6c36f89eb9ad25ec6be73a74ec5de9ef7bc5a947a21ec88fbfdbe",
+        "assets/pop-022.json": "ef38382ca371cfde825d56aba37f2e12727a91da52b550b92eb4ea92926a047b",
         "videos/pop-022.mp4": "8cccbb982b070cefcf70dfc4ed37d6611bc7303ef6d54474ec68b092358e5a9b",
         "audio/pop-022.mp3": "4b00351aee033fde20b1735db7dcdfea2ea3f3555d49d7975b00a4e25dfd5589"
       }
@@ -697,7 +697,7 @@
       "blackKeys": 0,
       "rightHandSixths": 2,
       "sha256": {
-        "assets/pop-023.json": "bf026c4883de5cab609b4453f88d05f8f7c3842e0b6e4e0a006f957870748a0f",
+        "assets/pop-023.json": "e835de6206085ad3b89ef9d1f4b39d05933d80f94ff467c5bc2e0aaee413ecd8",
         "videos/pop-023.mp4": "62fdab6e1ae1b1cfaf64bbfc0d0946c54aec3359b890d6eab5f83122eff55d30",
         "audio/pop-023.mp3": "4b2d2b6e40aeca9b5035ad182481338094f606420bd4f7e2953a8c54aca989d7"
       }
@@ -727,7 +727,7 @@
       "blackKeys": 19,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-024.json": "d763d40621867c5fa04629a1b7066551b64288a3c6c8d44ed6baded3fb7ac67c",
+        "assets/pop-024.json": "053ea7c86dfbad66f5107354c158bfee064c06bdd5a9ed8a150ad7b351df460b",
         "videos/pop-024.mp4": "fb6251565b079b352d0723f5a8328f2af519a608b609835736726c0ec52d3db3",
         "audio/pop-024.mp3": "53aa8aad065d6990e2607f47a9cd06b99593381daed80cf5d65a1294509f551f"
       }
@@ -757,7 +757,7 @@
       "blackKeys": 75,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-025.json": "1f6bdded358a1b6ee1cb47160f3dbb6ae1e4e6a42de910c3f665415b4178f919",
+        "assets/pop-025.json": "5cf6e6db19acb1f974d41b0a58d5da533c9bfe219576fa717008d40b7f086045",
         "videos/pop-025.mp4": "584bd100c717075aa94821adec6387b963542f2e3f366d8875ea4c5bbdae8a9e",
         "audio/pop-025.mp3": "3e862635574fcf6174b3d06af70f4a8157dfb7e7e5cddd6dc75ad28685003f21"
       }
@@ -787,7 +787,7 @@
       "blackKeys": 154,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-026.json": "e1815b06b29afbee41b9d8b0d30c0c5ee83e8b944367907c3cacd0deadb4d821",
+        "assets/pop-026.json": "d1b4310607e6207ce5ce344984e44f5c22e90ab692c3e03425163cb30764db3b",
         "videos/pop-026.mp4": "d8ff8b8ce9fb7b5c860ab2bf595fd155896af240719262fb49c6abab31bf183a",
         "audio/pop-026.mp3": "827a321575ae51a37325f536125527832235233888b5a7d514fad00615d94383"
       }
@@ -817,7 +817,7 @@
       "blackKeys": 19,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-027.json": "4d0402655b6f10376af6f2302dbdc35a1d43e146cfe39d8e5c48c605f96c2fda",
+        "assets/pop-027.json": "cf7968d3548c9efe2462fa23e0ba466efc4bd7470740c20c9336d86434d81156",
         "videos/pop-027.mp4": "880775d668df2e1d9b34edc2f1835d8c9b33d6f57a5b90c649698baff4350c64",
         "audio/pop-027.mp3": "3634d0c5b7213982e6ae8903d1d40ef6861ad8433723805623a7b02f0f612f4c"
       }
@@ -847,7 +847,7 @@
       "blackKeys": 152,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-028.json": "dcc33a7dcc887ecb6801ad721f7c4ca0494645f5f3584dbee19b1fd325d3f1f7",
+        "assets/pop-028.json": "27ab1e42d9b57dd82fdbf4246de1d02bd5ab2636de8dce913b6accc0d7028cf3",
         "videos/pop-028.mp4": "3ec6ae0b79f94dd57314169d80116ac3e3df6eeaddf307727552079f3c1d2b99",
         "audio/pop-028.mp3": "f3406359663b2b420855c8df9602549cbf51e24a69b84ea2ec5c4423d084973e"
       }
@@ -877,7 +877,7 @@
       "blackKeys": 1,
       "rightHandSixths": 0,
       "sha256": {
-        "assets/pop-029.json": "6ef782297b745da98d7313167e5c0c3e303390ec01d4f8f64881a50217a4e05b",
+        "assets/pop-029.json": "fa6b9257090cc1a3b5f03519873a3ed01a718b83c1103322d83b1a0905b658ae",
         "videos/pop-029.mp4": "05d4bd7876888957cf568791b1827245b9b64869db32862d630ec595a9523c3b",
         "audio/pop-029.mp3": "0c0de3b0067f4dc44715ead87c0e437b0442adbd64df9c4a04ff03e5f1e37dc6"
       }
@@ -907,7 +907,7 @@
       "blackKeys": 31,
       "rightHandSixths": 1,
       "sha256": {
-        "assets/pop-030.json": "5021b74c3b3d001e591216d5eb6be071e68f3480d60eef18ffd15432718b201d",
+        "assets/pop-030.json": "64d48010217c076d92159c7643c841099f285cdecd3551b2bf026963da690bd0",
         "videos/pop-030.mp4": "72d64d0a9a209860917b7fa643305d495380b2e2efa33cfc965da5d5addb45a1",
         "audio/pop-030.mp3": "8b9f26cb35e5f1f1a7b7fb8e68de2f38f469ee08aeae04d3a389ed73f96c20d5"
       }

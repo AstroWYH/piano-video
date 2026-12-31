@@ -1,4 +1,4 @@
-# Bar windows refer to the second edition only.
+# Practice sections for the current 2.1 scores.
 units=['手指与触键','换位与和弦','流行伴奏','节奏与声部','综合小品']
 goals=[
 (9,12,'左手接棒后，右手双音有没有盖住它？','先弹左手，再把右手音量减半加入。'),

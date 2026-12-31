@@ -11,9 +11,18 @@
     "duration": 66.185,
     "platform": "B站",
     "bvid": "BV1pp2UzyEfY",
-    "status": "原稿已公开，2.1 待换源",
+    "status": "原稿保留，2.1 换源未通过 137022",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "6e8bfb3ad0b3b46a48e74a7ff4098ac97d6771c44fcc09f0f8a35145b30226a5",
+    "publishedEdition": 1,
+    "draftEdition": null,
+    "lastAttempt": {
+      "date": "2026-12-31",
+      "operation": "换源",
+      "edition": 2.1,
+      "code": 137022
+    }
   },
   {
     "number": 2,
@@ -29,7 +38,10 @@
     "bvid": "BV1sp2UzyE9u",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "ea368ae2b12b8aa489c2e420a95e21e58adf72d501515b23c1176ee9213e5502",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 3,
@@ -45,7 +57,10 @@
     "bvid": "BV1sp2UzyEAY",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "01501d3bb3c26b29d75231f8ec1d1da399d69cd22d10cd8d08bdc17ab2971723",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 4,
@@ -61,7 +76,10 @@
     "bvid": "BV1Wp2UzyEwy",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "f05d52c37145afe5e573c021bc1b4b7d751a76e2dd1e601325b3ca8d8c27294f",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 5,
@@ -77,7 +95,10 @@
     "bvid": "BV1sp2UzyEk6",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "35378b58d03ad14a7b5d149c8fc8aeafa661e6af2259d6090245779581ab2133",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 6,
@@ -93,7 +114,10 @@
     "bvid": "BV1Wp2UzyE8F",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "f19b0035ec14bda9014a4d4ae53e65b71df3c7a9f5529ed2ebf7103c452c4daf",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 7,
@@ -109,7 +133,10 @@
     "bvid": "BV1Wp2UzyEZ5",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "0a719fa60d746bf8f54c42ad345289ef47b346ae455ec64a278da5b439e4dc2c",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 8,
@@ -125,7 +152,10 @@
     "bvid": "BV1sp2UzyECJ",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "33f57adf33b7a4767c28de701cf4e4069c6d30a95b30c6f0e96010930c0d885d",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 9,
@@ -141,7 +171,10 @@
     "bvid": "BV1sp2UzyEDk",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "4d2f335a34881f675fa5161852eabbe6b254d0c74a7b8cdc0d22f72b64dfc3e5",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 10,
@@ -157,7 +190,10 @@
     "bvid": "BV1Cp2UzyEU7",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "3069c260afd576649df9da51058cfd287013550e819151c0c0097427f4afe4a8",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 11,
@@ -173,7 +209,10 @@
     "bvid": "BV1sp2UzyEpU",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "0a3acfd47730a499be60dff4b8421b79b9cf97a097ed71f777ee005641b5dbb4",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 12,
@@ -189,7 +228,10 @@
     "bvid": "BV1Wp2UzyEmh",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "18018fcb53e4b35ba6466d3606094e43102a0cad9ea6754288d0740995a240cc",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 13,
@@ -205,7 +247,10 @@
     "bvid": "BV1Np2Uz1EHg",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "cae2e7b50a995a110d1274d9bf99921a47adc169630c4d9d476e388a0b13ec29",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 14,
@@ -221,7 +266,10 @@
     "bvid": "BV1Wp2UzyENK",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "6f72281d5ef8d1ec05bc2e83f191b1ef23bf3a57166db94d9e771940e51d23e3",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 15,
@@ -237,7 +285,10 @@
     "bvid": "BV1yp2UzyEDD",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "b45b3931325e9cb1edac082f26cc3703e74949dad3010fa5c34485bdb1009b21",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 16,
@@ -253,7 +304,10 @@
     "bvid": "BV1Wp2UzyEdg",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "22cb5163196029126c11a4d64cc05a83b0c059a9a25a7ee2eaf57d3db671cf53",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 17,
@@ -269,7 +323,10 @@
     "bvid": "BV1sp2UzyEr5",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "c8a77e08c69f4960ab894966b113f32b9427c486a9e12fef1ada56036160ee20",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 18,
@@ -285,7 +342,10 @@
     "bvid": "BV1Wp2UzyEFm",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "54798e0d57c71f07aaae6d50f72ae23791a6402d3db623343452d0c1b16384b2",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 19,
@@ -301,7 +361,10 @@
     "bvid": "BV1WH2UzLEr9",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "923a7d8874aecbbcc983a5d71ca4813a8b8486ccd2d009b69dd15def9874acde",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 20,
@@ -317,7 +380,10 @@
     "bvid": "BV1yH2UzLEe2",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "814cd472344139824327cf0c60ea49d3beea9317b43e12357c056e2f21de11f0",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 21,
@@ -333,7 +399,10 @@
     "bvid": "BV12H2UzLENf",
     "status": "原稿已公开，2.1 待换源",
     "date": "2026-12-31",
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": "5013fc6dd9f6c23f7b0a15f7471d647bb318a70aa6018aeabac6080eff376a43",
+    "publishedEdition": 1,
+    "draftEdition": null
   },
   {
     "number": 22,
@@ -347,9 +416,18 @@
     "duration": 80.73,
     "platform": "B站",
     "bvid": null,
-    "status": "原稿为草稿，2.1 待投稿",
+    "status": "2.1 投稿频率受限，旧版草稿未发",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1,
+    "lastAttempt": {
+      "date": "2026-12-31",
+      "operation": "投稿",
+      "edition": 2.1,
+      "code": 137022
+    }
   },
   {
     "number": 23,
@@ -365,7 +443,10 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   },
   {
     "number": 24,
@@ -381,7 +462,10 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   },
   {
     "number": 25,
@@ -397,7 +481,10 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   },
   {
     "number": 26,
@@ -413,7 +500,10 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   },
   {
     "number": 27,
@@ -429,7 +519,10 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   },
   {
     "number": 28,
@@ -445,7 +538,10 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   },
   {
     "number": 29,
@@ -461,7 +557,10 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   },
   {
     "number": 30,
@@ -477,6 +576,9 @@
     "bvid": null,
     "status": "原稿为草稿，2.1 待投稿",
     "date": null,
-    "verifiedEdition": null
+    "verifiedEdition": null,
+    "publishedSha256": null,
+    "publishedEdition": null,
+    "draftEdition": 1
   }
 ]

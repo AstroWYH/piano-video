@@ -2,7 +2,9 @@
 
 [五线谱 PDF](pop30/scores/pop30-v2.1.pdf) · [练习与重建说明](pop30/README.md) · [投稿记录](pop-publication.json)
 
-本地仅保留 2.1 精修版 30 首，736 小节，8,277 次触键，约 37 分 27 秒。B 站已核对到 0 首使用新版视频源。投稿与过审分开记录。
+本地仅保留 2.1 精修版 30 首，736 小节，8,277 次触键，约 37 分 27 秒。B 站已核对到 0 首使用新版视频源。投稿与过审分开记录。前 21 首的 BV 链接仍为旧版，后 9 首旧版草稿未发布。
+
+[投稿记录](pop-publication.json) 中 sha256 对应本地精修版，publishedSha256 对应已公开稿件的上传文件。
 
 左手专项依次练第 6、14、19、21、26、30 练。青色代表左手，橙色代表右手。1 指是拇指，5 指是小指。表中速度按每分钟四分音符数计算，第 16 练按每分钟 48 个大拍跟弹。
 
@@ -11,7 +13,7 @@
 
 | 编号 | 曲名 | 专项 | 小节 | 速度 | 时长 | 谱源 | B 站状态 |
 | ---: | --- | --- | ---: | ---: | ---: | --- | --- |
-| 01 | 五指接力 | 五指均匀与双手交接 | 24 | 88 | 1:06 | [JSON](pop30/assets/pop-001.json) | [原稿已公开，2.1 待换源](https://www.bilibili.com/video/BV1pp2UzyEfY/) |
+| 01 | 五指接力 | 五指均匀与双手交接 | 24 | 88 | 1:06 | [JSON](pop30/assets/pop-001.json) | [原稿保留，2.1 换源未通过 137022](https://www.bilibili.com/video/BV1pp2UzyEfY/) |
 | 02 | 指间回环 | 三四五指交替 | 20 | 86 | 0:57 | [JSON](pop30/assets/pop-002.json) | [原稿已公开，2.1 待换源](https://www.bilibili.com/video/BV1sp2UzyE9u/) |
 | 03 | 长音接力 | 同手保持音与内声移动 | 20 | 72 | 1:07 | [JSON](pop30/assets/pop-003.json) | [原稿已公开，2.1 待换源](https://www.bilibili.com/video/BV1sp2UzyEAY/) |
 | 04 | 镜面对答 | F 大调五指反向与降 B | 20 | 76 | 1:04 | [JSON](pop30/assets/pop-004.json) | [原稿已公开，2.1 待换源](https://www.bilibili.com/video/BV1Wp2UzyEwy/) |
@@ -47,7 +49,7 @@
 | 19 | 留白 | 右手留白与左手整小节跑动 | 24 | 86 | 1:08 | [JSON](pop30/assets/pop-019.json) | [原稿已公开，2.1 待换源](https://www.bilibili.com/video/BV1WH2UzLEr9/) |
 | 20 | 提前半拍 | 切分音与跨小节延音 | 24 | 90 | 1:05 | [JSON](pop30/assets/pop-020.json) | [原稿已公开，2.1 待换源](https://www.bilibili.com/video/BV1yH2UzLEe2/) |
 | 21 | 长短之间 | 附点与十六分音符 | 24 | 76 | 1:17 | [JSON](pop30/assets/pop-021.json) | [原稿已公开，2.1 待换源](https://www.bilibili.com/video/BV12H2UzLENf/) |
-| 22 | 两条线 | 三度、六度双音的交替与连接 | 24 | 72 | 1:21 | [JSON](pop30/assets/pop-022.json) | 原稿为草稿，2.1 待投稿 |
+| 22 | 两条线 | 三度、六度双音的交替与连接 | 24 | 72 | 1:21 | [JSON](pop30/assets/pop-022.json) | 2.1 投稿频率受限，旧版草稿未发 |
 | 23 | 旋律在上 | 右手双声部与上方旋律 | 24 | 72 | 1:21 | [JSON](pop30/assets/pop-023.json) | 原稿为草稿，2.1 待投稿 |
 | 24 | 微光 | G 大调声部平衡与踏板 | 24 | 78 | 1:15 | [JSON](pop30/assets/pop-024.json) | 原稿为草稿，2.1 待投稿 |
 
