@@ -12,7 +12,7 @@ description: 制作三行五线谱、指法和琴键同步的钢琴跟弹视频�
 1. 先读 [PROGRESS.md](PROGRESS.md)，区分练习位置和视频制作范围。用户问练到哪里，只按本人反馈回答。用户说做下一条时，结合上下文判断要继续练习还是继续制作。已有成片先给链接，用户要求修改再重做。
 2. 源仓库为 [AstroWYH/piano-video](https://github.com/AstroWYH/piano-video)。优先用当前项目中远端匹配的仓库。技能本身是克隆时直接在该根目录工作。只有安装副本时查看技能目录的本地 repo-path.txt 或按 README 克隆到工作区。不要把电脑绝对路径写入共享记录。
 3. 换电脑先核对远端、工作区和分支，干净时用 git pull --ff-only 更新。保留本地未提交改动。按三位编号配对 assets/beyer-NNN.json 和 videos/beyer-NNN.mp4，避免新建同一首的多个版本。练习进度只记录用户报告的曲目、小节、速度、难点；制作进度另记来源、核验和待办。更新对应目录链接。
-4. 检查后直接交付视频和封面文件路径，不打压缩包。只在用户要求提交或推送时操作 Git。按路径暂存谱面、封面、说明和脚本，确认暂存区没有 MP4、压缩包、登录信息或本机配置。已跟踪的旧视频不要暂存或覆盖。推送后核对 origin/main 的提交与文件清单。若技能目录是单独的安装副本，同步本次更新的说明、曲目、依赖和脚本。
+4. 检查后直接交付视频和封面文件路径，不打压缩包。只在用户要求提交或推送时操作 Git。按路径暂存谱面、封面、说明和脚本，仅为流行钢琴 2.1 精修版逐个核对 pop30/manifest.json 后提交指定的 30 个 MP4。排除废弃视频、拜厄成片、压缩包、登录信息和本机配置。推送后核对 origin/main 的提交与文件清单。若技能目录是单独的安装副本，同步本次更新的说明、曲目、依赖和脚本。
 
 ## 晚上学音乐
 
@@ -69,4 +69,4 @@ $py = ".\.venv\Scripts\python.exe"
 
 只维护 [2.1 精修版](pop30/README.md)。在 pop30 目录下操作，谱源为 assets/pop-NNN.json。先查[曲目与版本](POP30.md)和[发布记录](pop-publication.json)。保持一曲一个常速视频，三行五线谱、左右手指法、琴键和声音同步。左手专项为第 6、14、19、21、26、30 练。
 
-修改后依次运行 scripts/preflight.py、scripts/audit21.py、scripts/batchpop.py 加编号、scripts/book.py、scripts/package_v2.py 和 node scripts/test_page.cjs。只修改目标曲目的谱源，逐音检查包括调号、临时记号、保持音、声部与指法。成片、导出音频和本地日志不提交。原投稿换源保留 BV 号，先核对后台版本与草稿，勿直接发布旧稿。
+修改后依次运行 scripts/preflight.py、scripts/audit21.py、scripts/batchpop.py 加编号、scripts/book.py、scripts/package_v2.py 和 node scripts/test_page.cjs。只修改目标曲目的谱源，逐音检查包括调号、临时记号、保持音、声部与指法。仓库保留 pop30/videos 下的 30 个最终版 MP4。单独导出的音频和本地日志不提交。原投稿换源保留 BV 号，先核对后台版本与草稿，勿直接发布旧稿。

@@ -22,7 +22,7 @@
 
 按三位曲号在 covers 中找独立 JPG。B 站取 bilibili 的 16x9、4x3，抖音取 douyin 的 3x4、4x3。逐一检查投稿预览。视频第 0 帧应为同曲的 16x9 封面，第 1 帧恢复跟弹。
 
-小红书由作者手动发。直接交付 videos 下的 MP4 和 covers/xiaohongshu 下同编号的 3x4 JPG 路径，不打压缩包，不登录、不上传、不发布、不查询后台。视频不推送到 GitHub。
+小红书由作者手动发。直接交付 videos 下的 MP4 和 covers/xiaohongshu 下同编号的 3x4 JPG 路径，不打压缩包，不登录、不上传、不发布、不查询后台。GitHub 仅同步流行钢琴 2.1 的 30 个最终版视频。
 
 ## 登录
 
