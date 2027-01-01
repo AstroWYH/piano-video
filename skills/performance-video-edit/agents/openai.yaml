@@ -1,0 +1,4 @@
+interface:
+  display_name: "实拍演奏精修"
+  short_description: "对照曲谱挑选钢琴与吉他实拍片段，保留原声、力度和手部同步"
+  default_prompt: "用 $performance-video-edit 对照曲谱整理我的多遍演奏，保留真实速度和音色，交付自然连贯的视频。"

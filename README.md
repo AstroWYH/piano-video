@@ -1,6 +1,17 @@
-# 钢琴跟弹视频
+# 钢琴跟弹与实拍演奏
 
 **[流行钢琴30练 · 视频与练习目录](POP30.md)**　·　[拜厄 1–30 条与进度](PROGRESS.md)　·　[第一条谱面](assets/beyer-001.json)　·　[布谷鸟谱面](assets/beyer-011.json)　·　[制作 Skill](SKILL.md)
+
+## 根据素材选择技能
+
+| 你手上有什么 | 使用哪个 Skill | 示例 |
+| --- | --- | --- |
+| 曲谱，想制作带指法和虚拟键盘的练习视频 | [`$piano-video`](SKILL.md) | 用 $piano-video 读取进度，继续练拜厄。 |
+| 自己录制的钢琴或吉他视频，想选段或局部返修 | [`$performance-video-edit`](skills/performance-video-edit/SKILL.md) | 用 $performance-video-edit 对照谱子选出最连贯的一遍，只修明显失误，保留我的速度、音色和句尾延音。 |
+
+实拍技能可以单独使用。将 [performance-video-edit 整个目录](skills/performance-video-edit) 复制到 Codex 的技能目录（默认 `~/.codex/skills/`），新建会话后按表中示例调用。已有同名目录时先比较本地修改。单独复制安装后，仓库更新时需同步该副本。附带的本地检查脚本需要 Python 3.9+ 和 FFmpeg，命令见技能说明。请把私人录制和导出文件放在仓库外。
+
+## 钢琴跟弹视频
 
 ![第 12 小节换手预备](videos/beyer-011.png)
 
