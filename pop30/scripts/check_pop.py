@@ -10,9 +10,9 @@ import numpy as np
 import render as r
 
 
-def check(n):
+def check(n, videos=None):
     stem = f'pop-{n:03}'
-    path = r.ROOT / 'videos' / (stem + '.mp4')
+    path = (videos or r.ROOT / 'videos') / (stem + '.mp4')
     r.args = argparse.Namespace(bpm=None, clean=False)
     _, length, state = r.prepare(r.ROOT / 'assets' / (stem + '.json'))[0]
     r.activate(state)
@@ -68,22 +68,50 @@ def check(n):
             t=(beats*(m-1)+q)*r.sec
             tests[round((t+.075)*30)] = (m,q,t)
     cap=cv2.VideoCapture(str(path),cv2.CAP_FFMPEG,[cv2.CAP_PROP_N_THREADS,3]) if hasattr(cv2,'CAP_PROP_N_THREADS') else cv2.VideoCapture(str(path))
+    # Independent of render(): 4 bars/system, 3 systems/page. Check both
+    # sides of every line boundary, including the mostly empty last page.
+    from fractions import Fraction
+    import math
+    boundaries={1:1}
+    for bar in range(5,bars+1,4):
+        first=math.ceil(Fraction((bar-1)*beats*60*30,r.score['bpm']))
+        boundaries[first-1]=bar-1
+        boundaries[first]=bar
+    boundaries[int(v['nb_frames'])-1]=bars
     frames=attacks=0
     while cap.grab():
         f=frames
         frames+=1
-        if f not in tests and f>1:continue
+        if f not in tests and f not in boundaries and f>1:continue
         ok,im=cap.retrieve()
         assert ok
         if f==0:
             assert cv2.PSNR(im,card)>30
             continue
+        if f in boundaries:
+            bar=boundaries[f]
+            for j in range(3):
+                line=((bar-1)//12)*3+j
+                top=r.TOP+j*r.ROW
+                region=im[top:top+r.ROW]
+                if line>=r.rows:
+                    assert region[6:-6].min()>225,(stem,f,'uncleared row',j)
+                else:
+                    # Correlation tolerates shading and anti-aliased staff lines.
+                    match=cv2.matchTemplate(region[:,:,1],r.plots[line][:,:,1],cv2.TM_CCOEFF_NORMED)[0,0]
+                    assert match>.97,(stem,f,'wrong system',j,line,match)
+            if f < int(v['nb_frames'])-1:
+                y0=r.TOP+((bar-1)%12//4)*r.ROW
+                l,u=r.edges[bar]
+                band=im[y0+5:y0+9,l+6:u-6].astype(float)
+                assert np.median(band[:,:,2]-band[:,:,0])>13,(stem,f,'wrong active row',bar)
+        if f not in tests and f>1:continue
         if f==1:
             assert cv2.absdiff(im,cv2.cvtColor(r.render(1/30),cv2.COLOR_RGB2BGR)).mean()<6
             continue
         m,q,t=tests[f]
         notes=r.measures[m]
-        y=r.TOP+max(0,(m-1)//4-(r.rows-3))*r.ROW
+        y=r.TOP+((m-1)%12//4)*r.ROW
         x1,x2=r.edges[m]
         strip=im[y+5:y+9,x1+6:x2-6].astype(float)
         assert np.median(strip[:,:,2]-strip[:,:,0])>13,(m,q,'bar')
@@ -116,5 +144,7 @@ def check(n):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('numbers',type=int,nargs='*')
-    for number in parser.parse_args().numbers or range(1,31):
-        check(number)
+    parser.add_argument('--videos',type=Path)
+    args=parser.parse_args()
+    for number in args.numbers or range(1,31):
+        check(number,args.videos)

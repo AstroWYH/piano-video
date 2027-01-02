@@ -403,7 +403,7 @@ def render(t):
  r=(m-1)//per+score.get('row_offset',0)
  live=[e for e in measures[m] if e['mid']!=None and e['q']-1e-6<=q<e['off']-1e-6]
  im=np.empty((H,W,3),np.uint8)
- if rows<VISIBLE:im[TOP+rows*ROW:KY]=PAPER
+
  tips=score.get('tips',{}) if not args.clean else {}
  tip=max([(int(k),v) for k,v in tips.items() if int(k)<=m],default=(0,''))[1]
  if 'repeat' in score and not args.clean:
@@ -413,9 +413,11 @@ def render(t):
    if m==hi:tip=(f'下一小节回到第 {lo} 小节' if idx<hi else ('反复结束，接着往下弹' if hi<count else '第二遍结束，数满最后一拍'))
    if m==hi and idx>=hi and tips.get(str(hi)):tip=tips[str(hi)]
  im[:TOP]=header(tip,score.get('chords',['']*count)[m-1])
- # Advance only after the next system has already been visible to the player.
- a=max(0,min(r,rows-VISIBLE))
- for k in range(a,min(rows,a+VISIBLE)):
+ # Keep systems anchored until the last bar of the third system ends.
+ a=r//VISIBLE*VISIBLE
+ end=min(rows,a+VISIBLE)
+ if end-a<VISIBLE:im[TOP+(end-a)*ROW:KY]=PAPER
+ for k in range(a,end):
   y=TOP+(k-a)*ROW;im[y:y+ROW]=plots[k]
  if q<b:
   y=TOP+(r-a)*ROW
@@ -448,7 +450,7 @@ def render(t):
    im[y+27:y+65,x-44:x+45]=np.asarray(label)
  return im
 def prepare(path):
- """Engrave each variation at its own meter, then share a fixed keyboard and rolling score."""
+ """Engrave each variation at its own meter, then share a fixed keyboard and paginated score."""
  global allnotes
  base=json.loads(path.read_text(encoding='utf-8-sig'))
  sections=base.pop('sections',[{}])

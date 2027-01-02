@@ -67,6 +67,6 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 流行钢琴30练
 
-只维护 [2.1 精修版](pop30/README.md)。在 pop30 目录下操作，谱源为 assets/pop-NNN.json。先查[曲目与版本](POP30.md)和[发布记录](pop-publication.json)。保持一曲一个常速视频，三行五线谱、左右手指法、琴键和声音同步。左手专项为第 6、14、19、21、26、30 练。
+只维护 [2.1 精修版](pop30/README.md)。在 pop30 目录下操作，谱源为 assets/pop-NNN.json。先查[曲目与版本](POP30.md)和[发布记录](pop-publication.json)。保持一曲一个常速视频，三行五线谱、左右手指法、琴键和声音同步。每页三行固定，光标从上到下依次走完三行才换整页。第 5、9 小节只换行，第 13、25 小节才翻页，末页不足三行时靠上排并清空余下区域。验收时检查每次换行前后两帧的整页谱面和当前高亮。左手专项为第 6、14、19、21、26、30 练。
 
 修改后依次运行 scripts/preflight.py、scripts/audit21.py、scripts/batchpop.py 加编号、scripts/book.py、scripts/package_v2.py 和 node scripts/test_page.cjs。只修改目标曲目的谱源，逐音检查包括调号、临时记号、保持音、声部与指法。仓库保留 pop30/videos 下的 30 个最终版 MP4。单独导出的音频和本地日志不提交。原投稿换源保留 BV 号，先核对后台版本与草稿，勿直接发布旧稿。
